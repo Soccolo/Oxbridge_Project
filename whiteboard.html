@@ -133,7 +133,7 @@ function toggleNav() {
 
 .wb-boardwrap{flex:1;min-width:0;display:flex;flex-direction:column;
   border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.wb-board{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;outline:none}
+.wb-board{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;outline:none}
 .wb-board:focus-visible{box-shadow:inset 0 0 0 2px var(--accent-line)}
 /* The board is laid out at one fixed logical width on every machine and then
    scaled to fit the pane. Everyone therefore gets an identical layout, so a
@@ -176,6 +176,8 @@ function toggleNav() {
 .wb-content .wb-imgwrap{position:relative;display:inline-block;max-width:100%;vertical-align:top}
 .wb-content .wb-img{display:block;max-width:100%;height:auto;border-radius:10px;
   border:1px solid rgba(128,128,128,.3);background:#fff;padding:6px;box-sizing:border-box}
+.wb-content .wb-blank{width:100%;aspect-ratio:16/9;background:transparent;border:2px dashed rgba(128,128,128,.55)}
+.wb-content .wb-imgwrap:focus-within .wb-tool{opacity:1}
 /* drag handle in the bottom-right corner of the picture */
 .wb-content .wb-resize{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;z-index:4;
   border:1px solid var(--line);border-radius:5px;background:#fff;cursor:nwse-resize;
@@ -254,6 +256,8 @@ function toggleNav() {
   proper notation on the board. Write <code>draw f(x)</code> to plot a function. Annotate with the pen, paste or drop
   images — hover a picture and drag its corner (or use − / + / fit) to resize it so the back row can read it —
   export any single equation as a PNG, or save the whole board as a PDF for your students.
+  Use <strong>Insert blank picture</strong> to draw below your last line. Turn the pen off to resize the frame
+  or move it with the arrows. You can also move its <code>@img:</code> line in the editor.
   Teachers can share a new board below; students use the highlighted join box and their teacher's 5-character code.</p>
 
   <section class="wb-quickstart" aria-label="Whiteboard typing instructions">
@@ -318,6 +322,7 @@ function toggleNav() {
       <span class="lbl">Insert</span>
       <button class="wb-btn" id="wbPasteBtn" title="Paste a screenshot from the clipboard — or just press Ctrl+V">📋 Paste screenshot</button>
       <button class="wb-btn" id="wbImgBtn" title="Insert an image file (or drop one onto the board)">🖼 Image</button>
+      <button class="wb-btn" id="wbBlank" title="Insert a drawing frame at the cursor and turn on the pen">Insert blank picture</button>
       <input id="wbImgFile" type="file" accept="image/*" hidden>
     </div>
     <div class="wb-group">
@@ -736,7 +741,9 @@ const BOARD_W=900;
 let boardScale=1;
 let fontScale=1.5, theme='wb-theme-white';
 let images = load('wb.images', {});
-let ink    = load('wb.ink', []);      // array of strokes {c,w,pts:[[x,y]...]}
+let ink    = load('wb.ink', []);
+let renderedLines=[], rows=[], pictures=new Map();
+let inkReindexed=false;
 
 function load(key, def){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):def; }catch(e){ return def; } }
 function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
@@ -751,6 +758,9 @@ function render(){
   content.innerHTML='';
   const parser=math.parser();
   const lines=src.value.split('\n');
+  // The sender publishes changed line indices with the text in one update.
+  if(!applyingRemote) reindexInk(lines);
+  renderedLines=lines;
   let graphs=0, eqs=0, notes=0;
   for(const raw of lines){
     const line=raw.replace(/\s+$/,'');
@@ -761,13 +771,23 @@ function render(){
     if(im){
       const id=im[1], data=images[id];
       const fig=document.createElement('figure');
-      if(!data){
-        const d=document.createElement('div'); d.className='wb-err'; d.textContent='[missing image]';
+      const blank=id.startsWith('blank_');
+      if(!blank && !data){
+        const d=document.createElement('div'); d.className='wb-err'; d.classList.add('wb-missing'); d.textContent='[missing image]';
         fig.appendChild(d); content.appendChild(fig); continue;
       }
       const wrap=document.createElement('div'); wrap.className='wb-imgwrap';
-      const img=document.createElement('img'); img.className='wb-img'; img.src=data;
-      img.alt='Picture on the board';
+      wrap.dataset.picture=id;
+      const img=document.createElement(blank?'div':'img');
+      if(blank){
+        wrap.style.width='100%';
+        img.className='wb-img wb-blank';
+        img.setAttribute('role','img');
+        img.setAttribute('aria-label','Blank drawing frame');
+      }else{
+        img.className='wb-img'; img.src=data;
+        img.alt='Picture on the board';
+      }
       const pct=im[2]!==undefined ? clampPct(parseFloat(im[2])) : null;
       if(pct!==null){ wrap.style.width=pct+'%'; img.style.width='100%'; }
       // a picture only gets its height once it has decoded, and the pen overlay
@@ -776,6 +796,7 @@ function render(){
       wrap.appendChild(img);
 
       const tool=document.createElement('div'); tool.className='wb-tool';
+      tool.setAttribute('data-html2canvas-ignore','');
       const smaller=document.createElement('button'); smaller.className='wb-mini';
       smaller.textContent='−'; smaller.title='Make this picture smaller';
       smaller.onclick=()=>stepImageWidth(id, wrap, -10);
@@ -791,10 +812,21 @@ function render(){
       const rm=document.createElement('button'); rm.className='wb-mini rm';
       rm.textContent='remove'; rm.title='Take this picture off the board';
       rm.onclick=()=>removeImageLine(id);
-      tool.append(smaller, bigger, full, reset, rm);
+      for(const delta of [-1,1]){
+        const move=document.createElement('button'); move.className='wb-mini';
+        move.textContent=delta<0?'↑':'↓';
+        move.title=delta<0?'Move picture up one line':'Move picture down one line';
+        move.setAttribute('aria-label',move.title);
+        move.onclick=()=>movePicture(id, delta);
+        tool.appendChild(move);
+      }
+      tool.append(smaller, bigger, full);
+      if(!blank) tool.appendChild(reset);
+      tool.appendChild(rm);
       wrap.appendChild(tool);
 
       const grip=document.createElement('button'); grip.className='wb-resize';
+      grip.setAttribute('data-html2canvas-ignore','');
       grip.title='Drag to resize this picture';
       grip.setAttribute('aria-label','Resize this picture');
       startResizeOn(grip, id, wrap);
@@ -863,6 +895,79 @@ function render(){
 /* =========================================================================
    5. PEN / ANNOTATION OVERLAY
    ========================================================================= */
+// Each source line renders one child. Unchanged lines below an edit shift by
+// the number of inserted/deleted lines. Pictures have their own persistent ID.
+function reindexInk(lines){
+  const old=renderedLines, delta=lines.length-old.length;
+  if(!old.length || !delta || !ink.length) return;
+  let first=0, end=old.length;
+  while(first<Math.min(old.length,lines.length) && old[first]===lines[first]) first++;
+  while(end>first && end+delta>first && old[end-1]===lines[end+delta-1]) end--;
+  for(const {anchor} of ink){
+    if(!anchor || anchor.line===undefined || anchor.line<first) continue;
+    const line=anchor.line>=end ? anchor.line+delta : Math.min(anchor.line,end+delta-1);
+    anchor.line=Math.max(0,line);
+    inkReindexed=true;
+  }
+}
+
+function anchorAt([x,y]){
+  for(const [image,box] of pictures){
+    if(x>=box.left && x<=box.left+box.width && y>=box.top && y<=box.bottom)
+      return {image, ...box};
+  }
+  const line=rows.findIndex(row=>y<=row.bottom);
+  if(line<0) return {end:true, top:rows.at(-1).bottom};
+  return {line, top:rows[line].top};
+}
+
+// Keep points in board units so erasing, PDF export and older boards all
+// use the same coordinates. Never measure a legacy stroke against unloaded images.
+function positionInk(){
+  pictures=new Map();
+  rows=Array.from(content.children, el=>{
+    const top=el.offsetTop, bottom=top+el.offsetHeight;
+    const wrap=el.querySelector('.wb-imgwrap');
+    if(wrap && wrap.offsetWidth) pictures.set(wrap.dataset.picture, {
+      left:el.offsetLeft+wrap.offsetLeft, width:wrap.offsetWidth,
+      top:top+wrap.offsetTop, bottom:top+wrap.offsetTop+wrap.offsetHeight
+    });
+    return {top,bottom};
+  });
+  const tail={top:rows.at(-1)?.bottom || 0};
+  const ready=!content.querySelector('.wb-missing') && Array.from(content.querySelectorAll('img')).every(img=>img.complete);
+  let moved=false;
+  for(const st of ink){
+    if(!st.pts.length || hiddenInk(st)) continue;
+    if(!st.anchor && ready){ st.anchor=anchorAt(st.pts[0]); moved=true; }
+    const a=st.anchor;
+    const box=a && (a.image ? pictures.get(a.image) : a.end ? tail : rows[a.line]);
+    if(box && (box.top!==a.top || box.width!==a.width || box.left!==a.left)){
+      const scale=a.width && box.width ? box.width/a.width : 1;
+      for(const p of st.pts){
+        if(a.image) p[0]=box.left+(p[0]-a.left)*scale;
+        p[1]=box.top+(p[1]-a.top)*scale;
+      }
+      Object.assign(a,box);
+      moved=true;
+    }
+  }
+  if(moved || inkReindexed) save('wb.ink',ink);
+  if(!roomRef || applyingRemote) inkReindexed=false;
+}
+
+// Keep a cut picture’s ink available for paste or undo.
+function hiddenInk(st){
+  return st.anchor?.image && !pictures.has(st.anchor.image);
+}
+function inkBottom(){
+  let bottom=0;
+  for(const st of ink){
+    if(!hiddenInk(st)) for(const p of st.pts) bottom=Math.max(bottom,p[1]+(st.w||3));
+  }
+  return Math.ceil(bottom);
+}
+
 function sizeOverlay(){
   const dpr=window.devicePixelRatio||1;
   const avail=board.clientWidth||BOARD_W;
@@ -871,7 +976,8 @@ function sizeOverlay(){
   // lay the content out at the shared logical width, then scale it to the pane
   content.style.transform='scale('+s+')';
   content.style.minHeight=Math.ceil(board.clientHeight/s)+'px';
-  const hLogical=content.offsetHeight;
+  positionInk();
+  const hLogical=Math.max(content.offsetHeight,inkBottom());
   sizer.style.height=Math.ceil(hLogical*s)+'px';
   overlay.style.width=avail+'px'; overlay.style.height=(hLogical*s)+'px';
   overlay.width=Math.round(avail*dpr); overlay.height=Math.round(hLogical*s*dpr);
@@ -882,7 +988,7 @@ function sizeOverlay(){
 function strokeInk(cx){
   cx.lineCap='round'; cx.lineJoin='round';
   for(const st of ink){
-    if(!st.pts.length) continue;
+    if(!st.pts.length || hiddenInk(st)) continue;
     cx.strokeStyle=st.c; cx.lineWidth=st.w; cx.beginPath();
     cx.moveTo(st.pts[0][0], st.pts[0][1]);
     for(let i=1;i<st.pts.length;i++) cx.lineTo(st.pts[i][0], st.pts[i][1]);
@@ -911,12 +1017,18 @@ overlay.addEventListener('pointerdown', e=>{
   const p=ptFromEvent(e);
   if(eraseMode){ lastErase=null; erasedSomething=false; eraseAlong(p); return; }
   cur={ c:$('wbInk').value, w:parseInt($('wbInkW').value,10), pts:[p] };
+  cur.anchor=anchorAt(p);
   ink.push(cur); redrawInk();
 });
 overlay.addEventListener('pointermove', e=>{
   if(!drawing) return;
   const p=ptFromEvent(e);
   if(eraseMode){ eraseAlong(p); return; }
+  const frame=pictures.get(cur.anchor?.image);
+  if(frame && cur.anchor.image.startsWith('blank_')){
+    p[0]=Math.max(frame.left,Math.min(frame.left+frame.width,p[0]));
+    p[1]=Math.max(frame.top,Math.min(frame.bottom,p[1]));
+  }
   cur.pts.push(p);
   const cx=overlay.getContext('2d'); cx.strokeStyle=cur.c; cx.lineWidth=cur.w; cx.lineCap='round';
   const n=cur.pts.length; cx.beginPath(); cx.moveTo(cur.pts[n-2][0],cur.pts[n-2][1]); cx.lineTo(p[0],p[1]); cx.stroke();
@@ -955,6 +1067,7 @@ function circleSegmentRange(a,b,p,r){
 function eraseAt(p){
   const out=[]; let changed=false;
   for(const st of ink){
+    if(hiddenInk(st)){ out.push(st); continue; }
     const r=ERASE_R + (st.w||3)/2, pts=st.pts;
     if(pts.length===1){
       if(Math.hypot(pts[0][0]-p[0], pts[0][1]-p[1])<=r) changed=true;
@@ -977,7 +1090,7 @@ function eraseAt(p){
     if(run.length) runs.push(run);
     if(!hit){ out.push(st); continue; }
     changed=true;
-    for(const s of runs) if(s.length>=2) out.push({c:st.c, w:st.w, pts:s});
+    for(const s of runs) if(s.length>=2) out.push({...st, anchor:st.anchor && {...st.anchor}, pts:s});
   }
   if(!changed) return false;
   ink=out;
@@ -1077,30 +1190,45 @@ function startResizeOn(grip, id, wrap){
     grip.addEventListener('pointercancel', up);
   });
 }
+function movePicture(id,delta){
+  const lines=src.value.split('\n');
+  const i=lines.findIndex(line=>line.trim().match(IMG_LINE)?.[1]===id);
+  if(i<0 || i+delta<0 || i+delta>=lines.length) return;
+  [lines[i],lines[i+delta]]=[lines[i+delta],lines[i]];
+  for(const {anchor} of ink){
+    if(anchor?.line===i || anchor?.line===i+delta){
+      anchor.line=anchor.line===i ? i+delta : i;
+      inkReindexed=true;
+    }
+  }
+  src.value=lines.join('\n');
+  render(); pushSrcNow();
+}
 function addImageData(dataURL){
   const id='i'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
   images[id]=dataURL; persistImages();
-  insertAtCursor('\n@img:'+id+'\n');
-  render(); pushSrcNow();
+  insertPicture(id);
   setStatus('✓ Screenshot pasted onto the board.');
-  // scroll the board so the newly added image is visible
+}
+function insertPicture(id){
+  const pos=src.selectionEnd, before=src.value.slice(0,pos);
+  src.setRangeText((before && !before.endsWith('\n')?'\n':'')+'@img:'+id+'\n',pos,pos,'end');
+  render(); pushSrcNow();
   requestAnimationFrame(()=>{
-    const img=[...content.querySelectorAll('img.wb-img')].pop();
+    const img=content.querySelector('[data-picture="'+id+'"]');
     if(img){ const r=img.getBoundingClientRect(), br=board.getBoundingClientRect();
       board.scrollTop += (r.top - br.top) - 40; }
   });
-}
-function insertAtCursor(text){
-  const a=src.selectionStart||src.value.length, b=src.selectionEnd||src.value.length;
-  src.value=src.value.slice(0,a)+text+src.value.slice(b);
-  const pos=a+text.length; src.selectionStart=src.selectionEnd=pos;
 }
 function removeImageLine(id){
   src.value=src.value.split('\n').filter(l=>{
     const m=l.trim().match(IMG_LINE);          // the line may carry a w=, so match it
     return !(m && m[1]===id);
   }).join('\n');
-  delete images[id]; persistImages(); render(); pushSrcNow();
+  ink=ink.filter(st=>st.anchor?.image!==id);
+  inkReindexed=true;
+  if(images[id]){ delete images[id]; persistImages(); }
+  render(); pushSrcNow();
 }
 function fileToScaledDataURL(file, cb){
   const rd=new FileReader();
@@ -1295,13 +1423,9 @@ async function savePDF(){
     const pxPerCss = shot.width / Math.max(1, content.offsetWidth);
     /* Extend the page past the text only as far as the lowest stroke actually
        reaches, or trailing blank board space becomes empty pages. */
-    let inkBottom=0;
-    for(const st of ink)
-      for(const q of st.pts)
-        inkBottom=Math.max(inkBottom, q[1]+(st.w||3));
     const full=document.createElement('canvas');
     full.width = shot.width;
-    full.height = Math.max(shot.height, Math.ceil(inkBottom*pxPerCss));
+    full.height = Math.max(shot.height, Math.ceil(inkBottom()*pxPerCss));
     const fx=full.getContext('2d');
     fx.fillStyle=paper; fx.fillRect(0,0,full.width,full.height);
     fx.drawImage(shot,0,0);
@@ -1381,7 +1505,14 @@ function makeCode(){
   return s;
 }
 /* pushes: tag every write with our clientId so we can ignore our own echoes */
-function pushSrcNow(){ if(roomRef && !applyingRemote) roomRef.child('src').set({v:src.value, by:clientId}); }
+function pushSrcNow(){
+  clearTimeout(srcPushT);
+  if(!roomRef || applyingRemote) return;
+  const changes={src:{v:src.value, by:clientId}};
+  if(inkReindexed) changes.ink={v:JSON.stringify(ink), by:clientId};
+  inkReindexed=false;
+  roomRef.update(changes);
+}
 function pushSrcSoon(){ if(!roomRef || applyingRemote) return; clearTimeout(srcPushT); srcPushT=setTimeout(pushSrcNow,250); }
 function pushInk(){ if(roomRef && !applyingRemote) roomRef.child('ink').set({v:JSON.stringify(ink), by:clientId}); }
 // equation size changes the layout, so it has to be shared or strokes drift
@@ -1424,7 +1555,8 @@ async function connectRoom(code, seed){
     ref.child('ink').on('value', s=>{
       const d=s.val(); if(!d || d.by===clientId) return;
       try{ ink=JSON.parse(d.v)||[]; }catch(e){ return; }
-      save('wb.ink', ink); redrawInk();
+      inkReindexed=false;
+      save('wb.ink', ink); sizeOverlay();
     });
     ref.child('view').on('value', s=>{
       const d=s.val(); if(!d || d.by===clientId) return;
@@ -1481,7 +1613,7 @@ function syncLiveUI(){
 /* =========================================================================
    9. WIRING
    ========================================================================= */
-let timer=null;
+let timer=null, resizeTimer=null;
 src.addEventListener('input', ()=>{ clearTimeout(timer); timer=setTimeout(render,150); pushSrcSoon(); });
 $('wbTheme').addEventListener('change', e=>{ theme=e.target.value; render(); });
 $('wbSize').addEventListener('input', e=>{ fontScale=parseFloat(e.target.value); render(); pushView(); });
@@ -1497,6 +1629,11 @@ $('wbCode').addEventListener('input', e=>{
   e.target.value=e.target.value.toUpperCase().replace(/[^A-HJ-KM-NP-Z2-9]/g,'').slice(0,5);
 });
 $('wbPasteBtn').addEventListener('click', pasteFromClipboard);
+$('wbBlank').addEventListener('click', ()=>{
+  insertPicture('blank_'+crypto.getRandomValues(new Uint32Array(2)).join('_'));
+  setPen(true);
+  setStatus('Draw inside the frame. Turn off Pen to move or resize it.');
+});
 $('wbImgBtn').addEventListener('click', ()=>$('wbImgFile').click());
 $('wbImgFile').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) fileToScaledDataURL(f, addImageData); e.target.value=''; });
 $('wbPdf').addEventListener('click', savePDF);
@@ -1507,7 +1644,7 @@ $('wbClear').addEventListener('click', ()=>{
 });
 $('wbExample').addEventListener('click', ()=>{ src.value=EXAMPLE; render(); pushSrcNow(); });
 board.addEventListener('scroll', ()=>{}, {passive:true});
-window.addEventListener('resize', ()=>{ clearTimeout(timer); timer=setTimeout(sizeOverlay,120); });
+window.addEventListener('resize', ()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(sizeOverlay,120); });
 
 const EXAMPLE =
 `# Calculus — Lecture 1
@@ -1529,13 +1666,14 @@ draw f(x), [-4, 6]
 
 draw sin(x), cos(x) from -2*pi to 2*pi`;
 
-const WB_BUILD='2026-07-build6 (resizable pictures)';
+const WB_BUILD='2026-12 (anchored drawings)';
 function boot(){
   console.log('[whiteboard] '+WB_BUILD+' · live sharing '+
     (fbReady() ? 'ON — Firebase config detected' : 'OFF — no Firebase config in this file'));
   const saved=load('wb.src', null);
-  src.value = (saved && saved.trim()) ? saved : EXAMPLE;
+  src.value = saved ?? EXAMPLE;
   render();
+  document.fonts.addEventListener('loadingdone', sizeOverlay);
   // arriving via a shared link? (whiteboard.html?board=CODE)
   let code=null;
   try{ code=new URLSearchParams(location.search).get('board'); }catch(e){}

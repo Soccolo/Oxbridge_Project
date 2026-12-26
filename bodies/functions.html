@@ -1,6 +1,7 @@
 <div class="page">
 <p class="crumb"><b>Topic 4</b> · Graphs of Functions · Exponentials and Logarithms</p>
 <h1>Functions</h1>
+<p><a href="#abstract-functions">Jump to abstract functions practice ↓</a></p>
 <p class="lede">Limits, asymptotes and the art of curve sketching — plus logarithms, graph transformations and functional equations.</p>
 
 <h2><span class="sn">§5.1</span>Introduction</h2>
@@ -68,11 +69,26 @@
 </ol></div>
 
 <h2><span class="sn">§5.5</span>Problems</h2>
-<div class="q"><div class="qhead"><span class="qn">Question 1</span></div><p>Calculate the asymptotes of the function \(\dfrac{2x(x^2+5)}{x^2+4}\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 2</span></div><p>Calculate the asymptotes of the function \(f(x)=x-4-\dfrac{16(2x+1)^2}{x^2(x-4)}\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 3</span></div><p>Does the function \(f(x)=x\sin x\) have any asymptotes? What about \(\dfrac{\sin x}{x}\)?</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 4</span></div><p>What are the asymptotes of the function \(\dfrac{e^x}{x}\)? What about \(\dfrac{e^x}{x^n}\)?</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 5</span></div><p>What are the asymptotes of the function \(f(x)=\dfrac{2^x}{2^x+1}\)?</p></div>
+<div class="q"><div class="qhead"><span class="qn">Question 1</span></div><p>Calculate the asymptotes of the function \(\dfrac{2x(x^2+5)}{x^2+4}\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Separate the part that survives at infinity. Division gives \(2x+\frac{2x}{x^2+4}\). The fraction tends to zero at both ends, so the oblique asymptote is \(y=2x\). The denominator is always positive, so there is no vertical asymptote.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 2</span></div><p>Calculate the asymptotes of the function \(f(x)=x-4-\dfrac{16(2x+1)^2}{x^2(x-4)}\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>The denominator vanishes at \(0\) and \(4\), and the numerator of the fraction is non-zero at both. Thus \(x=0\) and \(x=4\) are vertical asymptotes. The fraction has degree two over degree three, so it tends to zero as \(|x|\to\infty\). The remaining line is \(y=x-4\).</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 3</span></div><p>Does the function \(f(x)=x\sin x\) have any asymptotes? What about \(\dfrac{\sin x}{x}\)?</p>
+<details class="sol"><summary>Show solution</summary>
+<p>At the unbounded sequence \(x=n\pi\), the first graph is zero. Any line it approaches would therefore have to be \(y=0\). But at \(x=\frac\pi2+2n\pi\) its value is \(x\), ruling this out at either end. There are no finite singularities. For the second graph, \(|\sin x/x|\le1/|x|\) gives the asymptote \(y=0\). At \(x=0\) the limit is 1, so there is a hole.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 4</span></div><p>What are the asymptotes of the function \(\dfrac{e^x}{x}\)? What about \(\dfrac{e^x}{x^n}\)?</p>
+<details class="sol"><summary>Show solution</summary>
+<p>For a positive integer \(n\), the numerator tends to 1 at zero while \(x^n\) tends to zero. This gives \(x=0\). As \(x\to-\infty\), the quotient tends to zero, giving \(y=0\). As \(x\to+\infty\), even \(e^x/x^{n+1}\) tends to infinity, ruling out a straight-line asymptote there. Take \(n=1\) for the first function.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 5</span></div><p>What are the asymptotes of the function \(f(x)=\dfrac{2^x}{2^x+1}\)?</p>
+<details class="sol"><summary>Show solution</summary>
+<p>As \(x\to-\infty\), \(2^x\to0\), so \(y=0\) is an asymptote. At the other end write the fraction as \(1/(1+2^{-x})\) to see \(y=1\). The denominator never vanishes.</p>
+</details></div>
 
 <h2><span class="sn">§5.6</span>Derivatives and turning points</h2>
 <p>The end goal of this chapter is to be able to draw the graph of any function — and for that we need to see how the function increases and decreases. Comparing \(f(x)-f(y)\) for \(x&gt;y\) tells us it increases <em>somewhere</em> between the points; to capture the direction <em>at</em> a point, we'd want \(x\to y\), but then \(f(x)\to f(y)\) and the difference vanishes. The concept of the derivative was created to model these small changes at specific points — the definition must involve both the change in the function's values and the change on the \(x\)-axis:</p>
@@ -110,24 +126,57 @@ exists, it is called the <strong>derivative</strong> of \(f\) at \(x\). An equal
 <figure><img src="img/fig5-5.png" alt="Figure 5.5 — The graph of the function sin²(x)." style="max-width:440px"><figcaption>Figure 5.5 — The graph of the function sin²(x).</figcaption></figure>
 
 <h2><span class="sn">§5.8</span>Problems</h2>
-<div class="q"><div class="qhead"><span class="qn">Question 1</span></div><p>Draw the graph of \(e^x\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 2</span></div><p>Draw the graph of \(\dfrac{2^x}{2^x+1}\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 3</span></div><p>Draw the graph of \(\tan x\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 4</span><span class="pill tmua">inspired by TMUA 2019</span></div><p>Graph the function \(|x|(1-x)\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 5</span></div><p>Graph the function \(\dfrac{\sin x}{x}\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 6</span><span class="pill">inspired by MAT 2011</span></div><p>Draw the graph of \(x^3-x^2-x-1\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 7</span><span class="pill">adapted from STEP 3 1988</span></div><p>Sketch the graph of \(\dfrac{x^2e^{-x}}{1+x}\).</p></div>
+<div class="q"><div class="qhead"><span class="qn">Question 1</span></div><p>Draw the graph of \(e^x\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Plot \((-1,1/e),(0,1),(1,e)\). Both the first and second derivatives equal \(e^x&gt;0\), so the curve rises and steepens everywhere. Its left tail approaches \(y=0\) from above.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 2</span></div><p>Draw the graph of \(\dfrac{2^x}{2^x+1}\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Write \(f(x)=1/(1+2^{-x})\). The denominator decreases, so the graph rises from the asymptote \(y=0\) to \(y=1\). It passes through \((0,1/2)\). The identity \(f(-x)=1-f(x)\) gives half-turn symmetry about that point. The slope \((\ln 2)f(x)(1-f(x))\) is greatest there.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 3</span></div><p>Draw the graph of \(\tan x\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Draw the branch between \(-\pi/2\) and \(\pi/2\). It increases through \((0,0)\) and \((\pm\pi/4,\pm1)\) since its derivative is \(\sec^2 x&gt;0\). Repeat every \(\pi\), with vertical asymptotes at \(x=\pi/2+k\pi\), \(k\in\mathbb Z\).</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 4</span><span class="pill tmua">inspired by TMUA 2019</span></div><p>Graph the function \(|x|(1-x)\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Split at zero. For \(x&lt;0\) draw the decreasing part of \(x^2-x\) down to the origin. For \(x\ge0\) draw \(x-x^2=\frac14-(x-\frac12)^2\), with maximum \((1/2,1/4)\) and second zero at 1. The slopes at the join are \(-1\) and \(1\), so draw a corner.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 5</span></div><p>Graph the function \(\dfrac{\sin x}{x}\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Both numerator and denominator change sign, so sketch the positive half and reflect in the \(y\)-axis. Mark an open circle at \((0,1)\) and zeros at every non-zero multiple of \(\pi\). Alternate positive and negative lobes between the envelopes \(y=\pm1/|x|\). Their heights tend to zero.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 6</span><span class="pill">inspired by MAT 2011</span></div><p>Draw the graph of \(x^3-x^2-x-1\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>The derivative is \((3x+1)(x-1)\). Its signs are \(+,-,+\), so the local maximum is \((-1/3,-22/27)\) and the minimum is \((1,-2)\). Both are below the axis. Plot \((0,-1)\) and the single crossing between 1 and 2, with the left tail down and the right tail up.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 7</span><span class="pill">adapted from STEP 3 1988</span></div><p>Sketch the graph of \(\dfrac{x^2e^{-x}}{1+x}\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>There is a vertical asymptote at \(x=-1\), with the left side tending to \(-\infty\) and the right to \(+\infty\). Differentiating gives \(f'(x)=xe^{-x}(2-x^2)/(1+x)^2\). On the left the graph rises from \(-\infty\) to a maximum at \(-\sqrt2\) and falls again. On the right it falls to \((0,0)\), rises to a maximum at \(\sqrt2\), then approaches \(y=0\) from above.</p>
+</details></div>
 <div class="q"><div class="qhead"><span class="qn">Question 8</span><span class="pill">STEP 2 1988</span></div>
 <p>Show that the following functions are positive when \(x\) is positive:<br>
 (i) \(x-\tanh x\); (ii) \(x\sinh x-2\cosh x+2\); (iii) \(2x\cosh2x-3\sinh2x+4x\).<br>
 The function \(\mathrm f\) is defined for \(x&gt;0\) by \(\mathrm f(x)=\dfrac{x(\cosh x)^{1/3}}{\sinh x}\). Show that \(\mathrm f(x)\) has no turning points when \(x&gt;0\), and sketch \(\mathrm f(x)\) for \(x&gt;0\).<br>
-<em>Note:</em> \(\sinh x=\frac{e^x-e^{-x}}2\) is the hyperbolic sine, \(\cosh x=\frac{e^x+e^{-x}}2\) the hyperbolic cosine, \(\tanh x\) the hyperbolic tangent defined as for the normal tangent; a useful property is \(\cosh^2x-\sinh^2x=1\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 9</span><span class="pill">adapted from Hamilton Olympiad 2017</span></div><p>Solve the pair of equations \(x^2+3y=10\) and \(3+y=\frac{10}x\), and then sketch the graphs of the two equations.</p></div>
+<em>Note:</em> \(\sinh x=\frac{e^x-e^{-x}}2\) is the hyperbolic sine, \(\cosh x=\frac{e^x+e^{-x}}2\) the hyperbolic cosine, \(\tanh x\) the hyperbolic tangent defined as for the normal tangent; a useful property is \(\cosh^2x-\sinh^2x=1\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>All three expressions vanish at zero. For (i) the derivative is \(\tanh^2 x&gt;0\). For (ii) it is \(\cosh x(x-\tanh x)&gt;0\) by (i). For (iii), call the expression \(H(x)\). Its derivative is \(4\sinh(2x)(x-\tanh x)&gt;0\) by (i). Thus all three expressions are positive.</p><p>Logarithmic differentiation gives \(f'/f=1/x+\tfrac13\tanh x-\coth x\). Multiply by \(6x\sinh x\cosh x&gt;0\) to obtain \(-H(x)&lt;0\). Thus the graph decreases throughout. Since \(\sinh x/x\to1\) at zero, it starts at the excluded point \((0,1)\). At infinity \(f(x)\sim 2^{2/3}xe^{-2x/3}\to0\).</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 9</span><span class="pill">adapted from Hamilton Olympiad 2017</span></div><p>Solve the pair of equations \(x^2+3y=10\) and \(3+y=\frac{10}x\), and then sketch the graphs of the two equations.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Substitute \(y=10/x-3\) into the first equation and multiply by \(x\ne0\). This gives \(x^3-19x+30=(x-2)(x-3)(x+5)=0\). The intersections are \((-5,-5),(2,2),(3,1/3)\). Draw the downward parabola with vertex \((0,10/3)\) and the hyperbola with asymptotes \(x=0\) and \(y=-3\) through those points.</p>
+</details></div>
 <div class="q"><div class="qhead"><span class="qn">Question 10</span><span class="pill">adapted from an Oxford interview</span></div>
 <p>(i) Differentiate \(f(x)=x\) from the definition (also known as differentiation from first principles).<br>
 (ii) Differentiate \(f(x)=x^2\) from first principles.<br>
-(iii) Differentiate \(f(x)=x^n\) from first principles.</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 11</span></div><p>Let \(f(x)=(x+a)^n\). Plot \(f(x)\) and \(f'(x)\) on the same graph, and count how many points of intersection they have.</p></div>
+(iii) Differentiate \(f(x)=x^n\) from first principles.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>For \(h\ne0\), the difference quotient is \((f(x+h)-f(x))/h\). For \(f(x)=x\) it equals 1. For \(x^2\) it is \(2x+h\), which tends to \(2x\). For a positive integer \(n\), expand \((x+h)^n\). The constant term cancels, \(nx^{n-1}h\) gives \(nx^{n-1}\) after division, and all higher powers of \(h\) tend to zero. Thus \(f'(x)=nx^{n-1}\).</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 11</span></div><p>Let \(f(x)=(x+a)^n\). Plot \(f(x)\) and \(f'(x)\) on the same graph, and count how many points of intersection they have.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>For positive integer \(n\), put \(u=x+a\). Sketch \(u^n\) and \(nu^{n-1}\) with the origin shifted to \(x=-a\). Even powers are symmetric about this vertical line and odd powers have half-turn symmetry. Equating the functions gives \(u^{n-1}(u-n)=0\). For \(n&gt;1\) there are two intersections, \((-a,0)\) and \((n-a,n^n)\). For \(n=1\) only \((1-a,1)\) remains.</p>
+</details></div>
 
 <h2><span class="sn">§5.9</span>Tangents and normals to graphs</h2>
 <figure><img src="img/fig5-6.png" alt="Figure 5.6 — Graph of an arbitrary function f(x)." style="max-width:400px"><figcaption>Figure 5.6 — Graph of an arbitrary function f(x).</figcaption></figure>
@@ -155,20 +204,32 @@ The function \(\mathrm f\) is defined for \(x&gt;0\) by \(\mathrm f(x)=\dfrac{x(
 <p>Two facts that quietly solve whole questions. (1) The normal to a <em>circle</em> at any point passes through the centre — the tangent–radius right angle from the <a href="geometry.html">Geometry</a> topic restated. (2) Normals to a parabola are the engine of the MAT 2009 problem below (Question 4 of §5.10): "the normal through \(Q\) passes through \(P\)" converts to one equation in the parameter \(a\), and counting its solutions counts the normals through \(P\). Whenever a question says "the normal at \(Q\) passes through…", write the normal's equation with \(Q\) as a parameter and substitute the given point.</p></div>
 
 <h2><span class="sn">§5.10</span>Problems</h2>
-<div class="q"><div class="qhead"><span class="qn">Question 1</span></div><p>Find the equation of the tangent to the graph of \(x+e^x\) at the point \(x=2\). Then find the equation of the normal at the same point.</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 2</span></div><p>Find the equation of the tangent to the graph of \(\cos x+\sin^2x\) at the point \(x=\frac{3\pi}4\). Find the equation of the normal at the same point.</p></div>
+<div class="q"><div class="qhead"><span class="qn">Question 1</span></div><p>Find the equation of the tangent to the graph of \(x+e^x\) at the point \(x=2\). Then find the equation of the normal at the same point.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>At \(x=2\), \(y=2+e^2\) and \(y'=1+e^2\). Both lines pass through this point. The tangent is \(y-(2+e^2)=(1+e^2)(x-2)\). Taking the negative reciprocal of the gradient gives the normal \(y-(2+e^2)=-(x-2)/(1+e^2)\).</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 2</span></div><p>Find the equation of the tangent to the graph of \(\cos x+\sin^2x\) at the point \(x=\frac{3\pi}4\). Find the equation of the normal at the same point.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Put \(a=3\pi/4\). Then \(y(a)=(1-\sqrt2)/2=b\), and \(y'=-\sin x+\sin 2x\) gives \(m=-\sqrt2/2-1\). The tangent is \(y-b=m(x-a)\) and the normal is \(y-b=-(x-a)/m\).</p>
+</details></div>
 <div class="q"><div class="qhead"><span class="qn">Question 3</span><span class="pill">STEP 2 2008</span></div>
 <p>A curve is given by \(x^2+y^2+2axy=1\), where \(0&lt;a&lt;1\). Show that the gradient of the curve at the point \(P=(x,y)\) is \(-\dfrac{x+ay}{ax+y}\), provided \(ax+y\ne0\). Show that \(\theta\), the acute angle between \(OP\) and the normal to the curve at \(P\), satisfies \(\tan\theta=a\left|y^2-x^2\right|\). Show further that, if \(\frac{\mathrm d\theta}{\mathrm dx}=0\) at \(P\), then:<br>
-(i) \(a(x^2+y^2)+2xy=0\); (ii) \((1+a)(x^2+y^2+2xy)=1\); (iii) \(\tan\theta=\dfrac a{\sqrt{1-a^2}}\).</p></div>
+(i) \(a(x^2+y^2)+2xy=0\); (ii) \((1+a)(x^2+y^2+2xy)=1\); (iii) \(\tan\theta=\dfrac a{\sqrt{1-a^2}}\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Implicit differentiation gives \((x+ay)+(ax+y)y'=0\), hence the stated gradient. A normal vector is \((x+ay,ax+y)\). Its dot product with \((x,y)\) is 1 by the curve equation. The absolute determinant is \(a|x^2-y^2|\). Their ratio gives \(\tan\theta\).</p><p>At a stationary acute angle, differentiating gives \(x-yy'=0\). Substituting \(y'\) yields \(a(x^2+y^2)+2xy=0\). Add this to the curve equation to obtain (ii). Substitution instead gives \(x^2+y^2=1/(1-a^2)\). Now \((x^2-y^2)^2=(x^2+y^2)^2-4x^2y^2=1/(1-a^2)\), giving (iii).</p>
+</details></div>
 <div class="q"><div class="qhead"><span class="qn">Question 4</span><span class="pill">MAT 2009</span></div>
 <p>As shown in the diagram below: \(C\) is the parabola \(y=x^2\); \(P\) is the point \((0,1)\); \(Q\) is the point \((a,a^2)\) on \(C\); \(L\) is the normal to \(C\) which passes through \(Q\).</p>
-<figure><img src="img/mat2009.png" alt="The parabola C, the point P, and the normal L through Q, for MAT 2009 Question 4." style="max-width:330px"><figcaption>The parabola C, the point P, and the normal L through Q, for MAT 2009 Question 4.</figcaption></figure>
+<figure><img src="img/mat2009.png" alt="The parabola C, the point P, and the normal L through Q, for MAT 2009 Question 4." style="width:330px"><figcaption>The parabola C, the point P, and the normal L through Q, for MAT 2009 Question 4.</figcaption></figure>
 <p>
 (i) Find the equation of \(L\).
 (ii) For what values of \(a\) does \(L\) pass through \(P\)?
 (iii) Determine \(|QP|^2\) as a function of \(a\).
 (iv) Find the values of \(a\) for which \(|QP|\) is smallest.
-(v) Find a point \(R\), in the \(xy\)-plane but not on \(C\), such that \(|RQ|\) is smallest for a unique value of \(a\). Briefly justify your answer.</p></div>
+(v) Find a point \(R\), in the \(xy\)-plane but not on \(C\), such that \(|RQ|\) is smallest for a unique value of \(a\). Briefly justify your answer.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>(i) The tangent direction is \((1,2a)\). The normal has equation \(x-a+2a(y-a^2)=0\), which also works at \(a=0\). (ii) Inserting \(P\) gives \(a(1-2a^2)=0\), so \(a=0,\pm1/\sqrt2\).</p><p>(iii)–(iv) Complete the square in \(a^2\). We get \(|QP|^2=a^2+(a^2-1)^2=(a^2-1/2)^2+3/4\). Both \(a=\pm1/\sqrt2\) minimise the distance. (v) Choose \(R=(0,-1)\). Then \(|RQ|^2=a^4+3a^2+1\) is smallest only at \(a=0\).</p>
+</details></div>
 
 <h2><span class="sn">§5.11</span>Geometric transformations</h2>
 <h3>§5.11.1 Translations</h3>
@@ -200,27 +261,51 @@ The function \(\mathrm f\) is defined for \(x&gt;0\) by \(\mathrm f(x)=\dfrac{x(
 <h2><span class="sn">§5.13</span>Problems</h2>
 <div class="q"><div class="qhead"><span class="qn">Question 1</span><span class="pill">adapted from MAT 2008</span></div>
 <p>Below is the graph of a function \(f(x)\). With justification, give rough sketches for \(f(-x)\), \(f(x-1)\) and \(-f(x)\).</p>
-<figure><img src="img/fig5-12.png" alt="Figure 5.12 — Graph for Question 1." style="max-width:300px"><figcaption>Figure 5.12 — Graph for Question 1.</figcaption></figure></div>
-<div class="q"><div class="qhead"><span class="qn">Question 2</span></div><p>Sketch the graph of \(2^{\sin^2x}\). On the same axes, without doing more calculations, sketch \(2^{\cos^2x}\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 3</span></div><p>Sketch the graph of \(f(x)=\log(|\tan x|)\). Without doing any more calculations, sketch \(\log(|\cot x|)\).</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 4</span><span class="pill">adapted from Problem Solving Matters</span></div><p>How many solutions does \(x\sin x=0\) have in the interval \([0,4\pi]\)?</p></div>
-<div class="q"><div class="qhead"><span class="qn">Question 5</span></div><p>Sketch the graph of \(\cos(x-y)=\frac12\).</p></div>
+<figure><img src="img/fig5-12.png" alt="Figure 5.12 — Graph for Question 1." style="width:300px"><figcaption>Figure 5.12 — Graph for Question 1.</figcaption></figure>
+<details class="sol"><summary>Show solution</summary>
+<p>Pick a point \((u,v)\) on the original diagram. For \(f(-x)\), solve \(-x=u\) and plot \((-u,v)\), a reflection in the \(y\)-axis. For \(f(x-1)\), solve \(x-1=u\) and plot \((u+1,v)\), one unit right. For \(-f(x)\), plot \((u,-v)\), a reflection in the \(x\)-axis. Apply each rule to the endpoints and turning points before joining them.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 2</span></div><p>Sketch the graph of \(2^{\sin^2x}\). On the same axes, without doing more calculations, sketch \(2^{\cos^2x}\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>The first curve ranges from 1 at \(k\pi\) to 2 at \(\pi/2+k\pi\). It is even and repeats every \(\pi\). Draw a smooth rise and fall, with horizontal tangents at each extreme. Since \(\cos^2x=\sin^2(x+\pi/2)\), shift the first graph left by \(\pi/2\) to get the second.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 3</span></div><p>Sketch the graph of \(f(x)=\log(|\tan x|)\). Without doing any more calculations, sketch \(\log(|\cot x|)\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>On \((0,\pi/2)\) the graph rises from \(-\infty\) to \(+\infty\), crossing at \(\pi/4\). Reflect about \(x=\pi/2\), then repeat every \(\pi\). There are vertical asymptotes at every multiple of \(\pi/2\). Since \(|\cot x|=1/|\tan x|\) on the common domain, the second graph is the reflection of the first across the \(x\)-axis.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 4</span><span class="pill">adapted from Problem Solving Matters</span></div><p>How many solutions does \(x\sin x=0\) have in the interval \([0,4\pi]\)?</p>
+<details class="sol"><summary>Show solution</summary>
+<p>A product vanishes when either factor vanishes. The zeros of \(\sin x\) here are \(0,\pi,2\pi,3\pi,4\pi\). The zero from the factor \(x\) is already in this list, so there are five distinct solutions.</p>
+</details></div>
+<div class="q"><div class="qhead"><span class="qn">Question 5</span></div><p>Sketch the graph of \(\cos(x-y)=\frac12\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Write \(x-y=2k\pi\pm\pi/3\), where \(k\in\mathbb Z\). Draw the two families of parallel lines \(y=x+2k\pi\pm\pi/3\). Keeping only the principal inverse cosine would miss all but one line.</p>
+</details></div>
 <div class="q"><div class="qhead"><span class="qn">Question 6</span><span class="pill">adapted from STEP 3 2006</span></div>
 <p>The function \(f\) satisfies \(f(x)+f(y)\equiv f(x+y)\) (*) for all \(x\) and \(y\). Show that \(2f(x)\equiv f(2x)\) and find the most general function satisfying these equations.<br>
 (i) By considering the function \(G\) defined by \(\ln g(x)=G(x)\), find the most general function that satisfies \(g(x)g(y)\equiv g(x+y)\) for all \(x,y\).<br>
 (ii) By considering the function \(H\) defined by \(h(e^u)=H(u)\), find the most general function that satisfies \(h(x)+h(y)\equiv h(xy)\) for all positive \(x,y\).<br>
 (iii) Find the most general function \(t\) that satisfies \(t(x)+t(y)\equiv t(z)\) for all \(x,y\), where \(z=\dfrac{x+y}{1-xy}\).<br>
-<em>Note: consider the most general functions to be differentiable; thus \(f, g, h\) and \(t\) are all differentiable.</em></p></div>
+<em>Note: consider the most general functions to be differentiable; thus \(f, g, h\) and \(t\) are all differentiable.</em></p>
+<details class="sol"><summary>Show solution</summary>
+<p>Put \(y=x\) to get \(f(2x)=2f(x)\). Also \(f(0)=0\). Differentiate with respect to \(y\) at zero to obtain \(f'(x)=f'(0)\). Hence \(f(x)=cx\).</p><p>(i) If \(g\) ever vanishes, \(g(x+y)=g(x)g(y)\) forces \(g\equiv0\). Otherwise \(g(x)=g(x/2)^2&gt;0\), so \(\ln g\) is additive and \(g(x)=e^{cx}\). (ii) \(H(u)=h(e^u)\) is additive, giving \(h(x)=c\ln x\).</p><p>(iii) For \(xy\ne1\), differentiating in \(y\) at zero gives \(t'(0)=(1+x^2)t'(x)\). Since \(t(0)=0\), \(t(x)=c\arctan x\). Test the full domain. Taking \(x=y=\sqrt3\) requires \(2t(\sqrt3)=t(-\sqrt3)\), so only \(t\equiv0\) works. The constants in the separate parts are independent.</p>
+</details></div>
 <div class="q"><div class="qhead"><span class="qn">Question 7</span><span class="pill">STEP 2 1994</span></div>
 <p>The function \(\mathrm f\) satisfies \(\mathrm f(0)=1\) and
 \[\mathrm f(x-y)=\mathrm f(x)\mathrm f(y)-\mathrm f(a-x)\mathrm f(a+y)\]
 for some fixed number \(a\) and all \(x,y\). Without making any further assumptions about the nature of the function, show that \(\mathrm f(a)=0\). Show that, for all \(t\):
 (i) \(\mathrm f(t)=\mathrm f(-t)\); (ii) \(\mathrm f(2a)=-1\); (iii) \(\mathrm f(2a-t)=-\mathrm f(t)\); (iv) \(\mathrm f(4a+t)=\mathrm f(t)\).<br>
-Give an example of a non-constant function satisfying the conditions with \(a=\pi/2\), and one with \(a=-2\).</p></div>
+Give an example of a non-constant function satisfying the conditions with \(a=\pi/2\), and one with \(a=-2\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Set \(x=y=0\). Then \(1=1-f(a)^2\), so \(f(a)=0\). Now \(x=0,y=t\) gives \(f(-t)=f(t)\). Taking \(x=y=a\) gives \(1=-f(2a)\). With \(x=a,y=a-t\), the identity gives \(f(t)=-f(2a-t)\). Replace \(t\) by \(-t\) and use evenness to get \(f(2a+t)=-f(t)\). Apply this twice for the period \(4a\).</p><p>Try \(f(x)=\cos(\pi x/(2a))\). The shifted factors become a sine and a negative sine, so the identity is the cosine difference formula. The two examples are \(\cos x\) and \(\cos(\pi x/4)\).</p>
+</details></div>
 <div class="q"><div class="qhead"><span class="qn">Question 8</span><span class="pill">Problem Solving Matters 2023</span></div>
-<p>The function \(f(x)\) is defined for \(x\in\mathbb R\) and satisfies the equation
+<p>The function \(f(x)\) is defined for \(x\in\mathbb R\) and, for \(x\ne2\), satisfies the equation
 \[2f(x)-5f\!\left(\frac{4x+5}{2x-4}\right)=\frac{37-14x}2.\]
-Find \(f(3)\).</p></div>
+Find \(f(3)\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>The fraction is defined for \(x\ne2\). It sends 3 to \(17/2\), and \(17/2\) back to 3. Write \(A=f(3)\), \(B=f(17/2)\). The two substitutions give \(2A-5B=-5/2\) and \(2B-5A=-41\). Twice the first equation plus five times the second gives \(-21A=-210\), so \(f(3)=10\).</p>
+</details></div>
 <div class="q"><div class="qhead"><span class="qn">Question 9</span><span class="pill">MAT 2012</span></div>
 <p>A particular robot has three commands: <b>F</b> — move forward a unit distance; <b>L</b> — turn left 90°; <b>R</b> — turn right 90°. A program is a sequence of commands. The basic program \(P_0=\) F, and \(P_{n+1}=P_n\,\mathrm L\,P_n\,\mathrm R\) for \(n\ge0\); so \(P_1=\) FLFR.<br>
 (i) Write down the program \(P_2\).<br>
@@ -228,7 +313,55 @@ Find \(f(3)\).</p></div>
 (iii) Let \(l_n\) be the total number of commands in \(P_n\); so \(l_0=1\), \(l_1=4\). Write down an equation relating \(l_{n+1}\) to \(l_n\). Hence write down a formula for \(l_n\) in terms of \(n\). No proof is required. (Hint: consider \(l_n+2\).)<br>
 (iv) The robot starts at the origin, facing along the positive \(x\)-axis. What direction is it facing after performing \(P_n\)?<br>
 (v) Sketch the path the robot takes when it performs \(P_4\).<br>
-(vi) Let \((x_n,y_n)\) be the robot's position after performing \(P_n\), so \((x_0,y_0)=(1,0)\) and \((x_1,y_1)=(1,1)\). Give an equation relating \((x_{n+1},y_{n+1})\) to \((x_n,y_n)\). What is \((x_8,y_8)\)? What is \((x_{8k},y_{8k})\)?</p></div>
+(vi) Let \((x_n,y_n)\) be the robot's position after performing \(P_n\), so \((x_0,y_0)=(1,0)\) and \((x_1,y_1)=(1,1)\). Give an equation relating \((x_{n+1},y_{n+1})\) to \((x_n,y_n)\). What is \((x_8,y_8)\)? What is \((x_{8k},y_{8k})\)?</p>
+<details class="sol"><summary>Show solution</summary>
+<p>(i) \(P_2=\mathrm{FLFR\,L\,FLFR\,R}\). (ii) Each stage doubles the forward moves, so the distance is \(2^n\). (iii) \(l_{n+1}=2l_n+2\), so \(l_n+2=3\cdot2^n\). (iv) Each new left turn is matched by a right turn. The robot finishes facing east.</p><p>(v) Draw each path again from its endpoint, rotated a quarter turn anticlockwise. For \(P_4\), the successive unit moves are east, north, north, west, north, west, west, south, north, west, west, south, west, south, south, east. The ninth move retraces the eighth.</p><p>(vi) The rotated displacement is \((-y_n,x_n)\), so the new position is \((x_n-y_n,x_n+y_n)\). Two steps give \((-2y_n,2x_n)\), four give \((-4x_n,-4y_n)\) and eight multiply the position by 16. Thus \(P_8\) ends at \((16,0)\) and \(P_{8k}\) at \((16^k,0)\).</p>
+</details></div>
+
+<h2 id="abstract-functions"><span class="sn">§5.14</span>Abstract functions</h2>
+<p>Try these three short problems first, then choose <a href="#abstract1">Set 1</a> or <a href="#abstract2">Set 2</a>. Each set has 15 questions. You can reveal the working here or take the scored version in the Practice Arena.</p>
+
+<div class="q"><div class="qhead"><span class="qn">Warm-up 1</span><span class="pill">Modulus</span></div>
+<p>Suppose \(0\le f(x)\le 3\) and \(\int_{-2}^4 |f(x)-3|\,dx=10\). Find \(\int_{-2}^4 f(x)\,dx\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Which expression is inside the modulus? The bound tells us \(f(x)-3\le0\) throughout the interval. We can use \(3-f(x)\) everywhere. If the sign changed we would split the interval at those changes.</p>
+\[10=\int_{-2}^4(3-f(x))\,dx=3(4-(-2))-\int_{-2}^4 f(x)\,dx.\]
+<p>The interval has length 6, so the integral is \(18-10=8\).</p>
+</details></div>
+
+<div class="q"><div class="qhead"><span class="qn">Warm-up 2</span><span class="pill">Parity</span></div>
+<p>Start with \(f(1)=2\). For positive integers \(n\), add 5 to \(f(n)\) if it is even and subtract 3 if it is odd to obtain \(f(n+1)\). Find \(\sum_{r=1}^{40} f(r)\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Write out the first few terms, \(2,7,4,9,6,11,\ldots\). The rule tests the <em>value</em> of the term. Adding 5 makes the even term odd, then subtracting 3 makes it even again. Every two steps add 2.</p>
+<p>The 20 pairs start at \((2,7)\) and end at \((40,45)\). Their sums form the arithmetic sequence \(9,13,\ldots,85\). The total is \(20(9+85)/2=940\).</p>
+</details></div>
+
+<div class="q"><div class="qhead"><span class="qn">Warm-up 3</span><span class="pill">Signed areas</span></div>
+<p>Suppose \(f(0)=0\) and \(xf(x)&lt;0\) when \(x\ne0\). Given \(\int_{-3}^3 f(x)\,dx=-2\) and \(\int_{-3}^3 |f(x)|\,dx=14\), find \(\int_{-3}^0 f(|x|)\,dx\).</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Sketch the signs first. For negative \(x\), the graph is above the axis. For positive \(x\), it is below. Call the two <em>positive areas</em> \(A\) and \(B\), from left to right. Then \(A-B=-2\) and \(A+B=14\), giving \(A=6\) and \(B=8\).</p>
+<p>On the left, \(|x|=-x\). The graph of \(f(|x|)\) there is a reflection of the right half, still below the axis. The required integral is \(-B=-8\).</p>
+</details></div>
+
+<h3 id="abstract1">Set 1 · Abstract functions</h3>
+<p><a href="practice.html?set=abstract1">Take Set 1 in the Practice Arena →</a></p>
+<div id="set1Questions"></div>
+<h3 id="abstract2">Set 2 · A step further</h3>
+<p><a href="practice.html?set=abstract2">Take Set 2 in the Practice Arena →</a></p>
+<div id="set2Questions"></div>
+<script src="abstract-functions.js"></script>
+<script>
+for (const set of [1, 2]) {
+  const questions = abstractFunctions.filter(item => item.t === 'abstract' + set);
+  document.getElementById('set' + set + 'Questions').innerHTML = questions.map((item, i) => {
+    const choices = item.o.map((option, j) => '<li data-o="' + 'ABCDE'[j] + '">' + option + '</li>').join('');
+    return '<div class="q" id="af-' + set + '-' + (i+1) + '"><div class="qhead"><span class="qn">Question ' + (i+1) +
+      '</span><span class="pill tmua">Set ' + set + '</span></div><p>' + item.q + '</p><ul class="mcq">' + choices +
+      '</ul><details class="sol"><summary>Show solution</summary><p class="ans">Answer ' + 'ABCDE'[item.a] +
+      '</p><p>' + item.s + '</p></details></div>';
+  }).join('');
+}
+</script>
 
 <div class="pn"><a href="sequences.html">← Topic 3: Sequences</a><a href="geometry.html">Topic 5: Geometry →</a></div>
 </div>
