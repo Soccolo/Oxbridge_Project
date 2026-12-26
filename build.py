@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, json
+import os, json, shutil
 
 PAGES = [
     # (file, nav number, nav title, page <title>, prev, next)
@@ -101,6 +101,7 @@ def navhtml(current):
     return "\n".join(rows)
 
 os.makedirs("dist", exist_ok=True)
+shutil.copyfile("abstract-functions.js", "dist/abstract-functions.js")
 for i, (f, n, t, title) in enumerate(PAGES):
     body_path = os.path.join("bodies", f)
     with open(body_path, encoding="utf-8") as fh:

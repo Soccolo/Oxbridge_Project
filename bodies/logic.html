@@ -180,6 +180,7 @@ A. \(n=2\) &nbsp; B. \(n=4\) &nbsp; C. \(n\) is 3 more than a multiple of 4 &nbs
 </ol></div>
 
 <h2><span class="sn">§L.8</span>Problems</h2>
+<p><a href="#proof-audit">Jump to the five proof checks ↓</a></p>
 
 <div class="q"><div class="qhead"><span class="qn">Question 1</span><span class="pill new">New · Paper 2 style</span></div>
 <p>Write down the negation of each statement:<br>
@@ -216,7 +217,7 @@ I. \(a&gt;0\) &nbsp; II. \(b&gt;0\) &nbsp; III. \(a^2+b^2&gt;0\)</p>
 (1) \((-2)^2=4\). &nbsp; (2) \(2^2=4\). &nbsp; (3) Therefore \((-2)^2=2^2\). &nbsp; (4) Taking square roots of both sides, \(-2=2\).<br>
 In which line is the error, and what exactly is wrong?</p>
 <details class="sol"><summary>Show solution</summary>
-<p>Line (4). From \(x^2=y^2\) one may conclude only \(|x|=|y|\), i.e. \(x=\pm y\). "Taking the square root of both sides" of an equality of squares is a non-injective step — rogue #7 in our gallery.</p>
+<p>Line (4). The first three lines are correct. Taking the principal square root of both sides gives \(\sqrt{(-2)^2}=\sqrt{2^2}\), or \(2=2\). The error is replacing \(\sqrt{x^2}\) with \(x\) when \(x\) might be negative. Squaring loses the sign, so \(x^2=y^2\) gives \(x=\pm y\).</p>
 </details></div>
 
 <div class="q"><div class="qhead"><span class="qn">Question 6</span><span class="pill new">New · Paper 2 style</span></div>
@@ -224,7 +225,7 @@ In which line is the error, and what exactly is wrong?</p>
 (1) Squaring: \(x+3=x^2-6x+9\). &nbsp; (2) So \(x^2-7x+6=0\). &nbsp; (3) Factorising: \((x-1)(x-6)=0\). &nbsp; (4) Hence the solutions are \(x=1\) and \(x=6\).<br>
 Identify and explain the error, and give the correct solution set.</p>
 <details class="sol"><summary>Show solution</summary>
-<p>Lines (1)–(3) are valid one-way implications; the error is the word "hence" in line (4), which silently upgrades \(\Rightarrow\) to \(\Leftrightarrow\). Squaring can introduce solutions: checking, \(x=1\) gives \(\sqrt4=2\) but \(x-3=-2\) — fails; \(x=6\) gives \(\sqrt9=3=6-3\) — works. The solution set is \(\{6\}\).</p>
+<p>Line (4) is the first invalid claim. The left side of the original equation is non-negative, so any solution must satisfy \(x-3\ge0\). Squaring in line (1) gives a necessary condition. Rearranging and factorising in (2) and (3) preserve that condition exactly. Of the two candidates, \(1\) fails the sign check and \(6\) gives \(\sqrt9=3\). The solution set is \(\{6\}\).</p>
 </details></div>
 
 <div class="q"><div class="qhead"><span class="qn">Question 7</span><span class="pill new">New · Paper 2 style</span></div>
@@ -236,7 +237,7 @@ Identify and explain the error, and give the correct solution set.</p>
 <div class="q"><div class="qhead"><span class="qn">Question 8</span><span class="pill new">New · Paper 2 style</span></div>
 <p>Consider the claim: "for all positive integers \(n\), \(n^2+n+41\) is prime." A student verifies it for \(n=1,2,\dots,20\) and declares it proven. What is wrong with the argument, and what is the status of the claim?</p>
 <details class="sol"><summary>Show solution</summary>
-<p>Twenty verifications prove nothing about "for all" — a universal claim needs a general argument; examples can only disprove. And the claim is in fact false: \(n=41\) gives \(41^2+41+41=41\cdot43\), composite (no computation needed — every term is divisible by 41). Euler's famous polynomial produces primes for \(n=1,\dots,39\) and then betrays you: the danger of pattern-spotting without proof.</p>
+<p>The student checked only the first 20 cases. A counterexample must satisfy the hypothesis (positive integer) and fail the conclusion (prime value). Try \(n=40\), one less than the constant term. Then \(40^2+40+41=40\cdot41+41=41^2\), which is composite. This single example disproves the claim.</p>
 </details></div>
 
 <div class="q"><div class="qhead"><span class="qn">Question 9</span><span class="pill new">New · Paper 2 style</span></div>
@@ -256,7 +257,7 @@ Identify and explain the error, and give the correct solution set.</p>
 I. \(a&lt;d\) &nbsp; II. \(b&lt;c\) &nbsp; III. \(a+b+c+d&gt;0\)<br>
 (Revisit this genuine TMUA question, from the <a href="algebra.html">Algebra</a> problems, with the checklist of §L.4 in hand.)</p>
 <details class="sol"><summary>Show solution</summary>
-<p>Adding the two given inequalities: \(2a+b+c&lt;b+c+2d\), so \(a&lt;d\) — I must be true. III: \(a+b&gt;0\) and... careful — add \(0&lt;a+b\) and \(0&lt;c+d\)? We only know \(a+b&lt;c+d\) and \(a+b&gt;0\), hence \(c+d&gt;0\) too, and the total is positive — III must be true. II: try to break it. Take \(a=0,b=2,c=1,d=4\): then \(a+b=2&lt;5=c+d\) ✓, \(a+c=1&lt;6=b+d\) ✓, but \(b=2&gt;1=c\) — II fails. Answer: I and III only.</p>
+<p><strong>I and III only.</strong> Adding the two upper inequalities cancels \(b+c\) and gives \(2a&lt;2d\). Also \(0&lt;a+b&lt;c+d\), so both sums are positive, proving III. To test II, try \(a=0,b=2,c=1,d=4\). Both hypotheses hold (\(0&lt;2&lt;5\) and \(0&lt;1&lt;6\)), yet \(b&gt;c\).</p>
 </details></div>
 
 <div class="q"><div class="qhead"><span class="qn">Question 12</span><span class="pill new">New · Paper 2 style · Hard</span></div>
@@ -265,6 +266,57 @@ I. \(a&lt;d\) &nbsp; II. \(b&lt;c\) &nbsp; III. \(a+b+c+d&gt;0\)<br>
 Which pairs of statements are equivalent? For each non-equivalent pair, state which implication holds and give a counterexample to the other.</p>
 <details class="sol"><summary>Show solution</summary>
 <p>\(P\) and \(R\) are equivalent: "no \(x\) with \(f(x)\le0\)" is exactly the negation-of-existence form of "for all \(x\), \(f(x)&gt;0\)". \(P\Rightarrow Q\) (positive numbers aren't zero) but \(Q\not\Rightarrow P\): \(f(x)=-1\) satisfies \(Q\) and violates \(P\). So \(P\Leftrightarrow R\), and \(Q\) is strictly weaker. The deeper lesson: a "for all" statement and the non-existence of a counterexample are the same statement in different clothing — the quantifier laws of §L.2.</p>
+</details></div>
+
+<h3 id="proof-audit">Finding the first error</h3>
+
+<div class="q"><div class="qhead"><span class="qn">Proof A</span><span class="pill">Algebra</span></div>
+<p>A student solves \(\frac{x}{x+1}-\frac{x-1}{x+2}=0\) for \(x\ne-1,-2\).</p>
+<ol type="I">
+<li>\[\frac{x(x+2)-(x+1)(x-1)}{(x+1)(x+2)}=0\]</li>
+<li>\(x(x+2)-(x+1)(x-1)=0\)</li>
+<li>\(x^2+2x-x^2-1=0\)</li>
+<li>\(x=\frac12\)</li>
+</ol>
+<p>Find the first invalid line and correct the answer.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Try the proposed answer first. At \(x=1/2\) the left side is \(1/3-(-1/5)=8/15\), so there must be a mistake. That check alone cannot locate it.</p>
+<p>The denominators are non-zero, so I and II are valid. At <strong>III</strong> the minus sign must act on the whole product. We need \(-(x^2-1)=-x^2+1\). This leaves \(2x+1=0\), giving the allowed value \(x=-1/2\).</p>
+</details></div>
+
+<div class="q"><div class="qhead"><span class="qn">Proof B</span><span class="pill">Hypotheses and conclusion</span></div>
+<p>Let \(a\ne b\) be real numbers and \(2c=a+b\). Which step first fails?</p>
+<ol type="I">
+<li>\(a^2-b^2=2ac-2bc\)</li>
+<li>\(a^2-2ac+c^2=b^2-2bc+c^2\)</li>
+<li>\((a-c)^2=(b-c)^2\)</li>
+<li>\(a-c=b-c\)</li>
+<li>\(a=b\)</li>
+</ol>
+<details class="sol"><summary>Show solution</summary>
+<p>Check the assumptions as well as the conclusion. For example, \(a=1,b=5,c=3\) satisfies both assumptions but contradicts the conclusion. That rules out a completely valid proof. A false conclusion drawn from a false premise alone would tell us much less.</p>
+<p>Lines I–III hold. At <strong>IV</strong> the square root gives \(|a-c|=|b-c|\). In our example the differences are \(-2\) and \(2\). In fact \(c\) is the midpoint, so \(a-c=-(b-c)\) for every permitted pair.</p>
+</details></div>
+
+<div class="q"><div class="qhead"><span class="qn">Proof C</span><span class="pill">Divisibility</span></div>
+<p>Let \(p\) be a non-negative integer, \(k=2^p-1\) and \(N=k^2-1\). A student claims \(2^{p+1}\) always divides \(N\) because</p>
+\[N=2^{2p}-2^{p+1}=2^{p+1}(2^{p-1}-1).\]
+<p>Is the expansion wrong, is the factorisation wrong, or is the inference wrong?</p>
+<details class="sol"><summary>Show solution</summary>
+<p>Both equalities are correct. To prove divisibility the other factor must be an <em>integer</em>. At \(p=0\) it is \(-1/2\), so \(N=-1\) is not divisible by 2. Restricting the claim to \(p\ge1\) repairs the proof.</p>
+<p>There is another trap with products. An equality \(a(a^2-a+1)=bc\) does not identify the individual factors. For instance, \(a=2,b=1,c=6\) gives \(2\cdot3=1\cdot6\).</p>
+</details></div>
+
+<div class="q"><div class="qhead"><span class="qn">Proof D</span><span class="pill">Direction of implication</span></div>
+<p>Asked to prove that \(3\mid n^2\) implies \(3\mid n\) for integers \(n\), a student writes “Let \(n=3k\). Then \(n^2=9k^2\), so \(3\mid n^2\).” Which statement has the student proved? Complete the requested proof.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>The calculation proves the converse. Its first line assumes the conclusion we were asked to reach. Instead, prove the contrapositive. If \(3\nmid n\), then \(n=3k\pm1\), so \(n^2=3(3k^2\pm2k)+1\). The remainder is 1, hence \(3\nmid n^2\).</p>
+</details></div>
+
+<div class="q"><div class="qhead"><span class="qn">Proof E</span><span class="pill">Lost solutions</span></div>
+<p>For \(0\le x&lt;2\pi\), a student rewrites \(\sin 2x=\sin x\) as \(2\sin x\cos x=\sin x\), cancels \(\sin x\) and concludes that \(x=\pi/3\). Find both omissions.</p>
+<details class="sol"><summary>Show solution</summary>
+<p>First factor to get \(\sin x(2\cos x-1)=0\). Cancelling would lose \(x=0,\pi\). Next, \(\arccos(1/2)\) gives just the principal angle. Reflection in the horizontal axis on the unit circle also gives \(2\pi-\pi/3=5\pi/3\). There are four solutions in the stated interval.</p>
 </details></div>
 
 <div class="pn"><a href="counting.html">← Topic 8: Counting</a><a href="complex.html">Extension: Complex Numbers →</a></div>
