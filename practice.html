@@ -74,7 +74,7 @@ function toggleNav() {
 <p class="crumb"><b>Practice</b> · Timed-style sessions · All topics</p>
 <h1>Practice Arena</h1>
 <p class="lede">Practise 10 random questions by topic or work through a full 15-question abstract functions set.</p>
-<p>The two sets follow the worksheet order. Choose an answer to see the working and finish the set to see your score. For three warm-ups and the complete lists, visit <a href="functions.html#abstract-functions">Abstract functions</a>.</p>
+<p>For abstract functions, choose <strong>Random 10</strong> to practise with 20 extra questions, or follow the worksheet order in Set 1 or Set 2. Choose an answer to see the working. For warm-ups and both worksheets, visit <a href="functions.html#abstract-functions">§5.14</a>.</p>
 
 <div class="arena">
   <div class="topics" id="topicButtons">
@@ -83,6 +83,7 @@ function toggleNav() {
     <button class="topic-btn" data-topic="geometry">Geometry &amp; Trig</button>
     <button class="topic-btn" data-topic="sequences">Sequences</button>
     <button class="topic-btn" data-topic="functions">Functions &amp; Logs</button>
+    <button class="topic-btn" data-topic="abstract">Abstract functions · Random 10</button>
     <button class="topic-btn" data-topic="abstract1">Abstract functions · Set 1</button>
     <button class="topic-btn" data-topic="abstract2">Abstract functions · Set 2 (harder)</button>
     <button class="topic-btn" data-topic="differentiation">Differentiation</button>
@@ -95,6 +96,7 @@ function toggleNav() {
 </div>
  
 <script src="abstract-functions.js"></script>
+<script src="practice-extra.js"></script>
 <script>
 (function(){
 var BANK = [
@@ -878,7 +880,7 @@ var BANK = [
  s:"De Morgan: denying “both” means at least one fails — the “and” flips to “or”. Option A (both fail) is stronger than the negation (<a href='logic.html'>De Morgan</a>)."}
 ];
  
-BANK = BANK.concat(abstractFunctions);
+BANK = BANK.concat(abstractFunctions, extraPractice);
 var SESSION_LENGTH = 10;
 var qArea = document.getElementById('qArea');
 var progressText = document.getElementById('progressText');
@@ -891,7 +893,7 @@ function mathify(el){ if (window.renderMathInElement) renderMathInElement(el, {d
 function shuffle(arr){ for (var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
 function topicName(t){
   return {all:'All topics', algebra:'Algebra', geometry:'Geometry & Trig', sequences:'Sequences', functions:'Functions & Logs',
-          abstract1:'Abstract functions · Set 1', abstract2:'Abstract functions · Set 2',
+          abstract:'Abstract functions', abstract1:'Abstract functions · Set 1', abstract2:'Abstract functions · Set 2',
           differentiation:'Differentiation', integration:'Integration', counting:'Counting & Probability', logic:'Logic · Paper 2'}[t] || t;
 }
 function poolFor(topic){
@@ -935,7 +937,7 @@ function renderQuestion(){
   var html = '<div class="q arena-q"><div class="qhead"><span class="qn">Question ' + (session.i+1) + '</span><span class="pill tmua">' + topicName(item.t) + '</span></div>'
            + '<p>' + item.q + '</p><div class="opts">';
   for (var i=0;i<item.o.length;i++){
-    html += '<button class="opt" data-i="' + i + '"><span class="ol">' + labels[i] + '</span> ' + item.o[i] + '</button>';
+    html += '<button class="opt" data-i="' + i + '"><span class="ol">' + labels[i] + '</span> <span>' + item.o[i] + '</span></button>';
   }
   html += '</div><div class="feedback" id="feedback"></div></div>';
   qArea.innerHTML = html;
@@ -1000,7 +1002,7 @@ topicWrap.addEventListener('click', function(e){
  
 function begin(){
   var set = new URLSearchParams(location.search).get('set');
-  if (isWorksheet(set)) topicWrap.querySelector('[data-topic="' + set + '"]').click();
+  if (set==='abstract' || isWorksheet(set)) topicWrap.querySelector('[data-topic="' + set + '"]').click();
   else startSession('all');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin);

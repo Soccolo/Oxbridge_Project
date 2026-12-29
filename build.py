@@ -102,6 +102,7 @@ def navhtml(current):
 
 os.makedirs("dist", exist_ok=True)
 shutil.copyfile("abstract-functions.js", "dist/abstract-functions.js")
+shutil.copyfile("practice-extra.js", "dist/practice-extra.js")
 for i, (f, n, t, title) in enumerate(PAGES):
     body_path = os.path.join("bodies", f)
     with open(body_path, encoding="utf-8") as fh:
