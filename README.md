@@ -190,6 +190,14 @@ autosave on their device. On submission the student gets a code to send back. Th
 tutor pastes the code in: multiple choice marks itself, and written answers are
 marked by hand next to the official solution.
 
+**Download PDF** saves a blank A4 question paper from the saved assessment,
+editor or student-link screen. Students can select **Start & download PDF**
+or download the paper during or after the attempt. Starting either way starts
+the timer on timed papers. The PDF uses the student copy, so it leaves out
+keys, solutions, names and submitted answers. It is generated in the browser
+using the same PDF libraries as the whiteboard. Internet access is needed to
+load the libraries and question images. Students submit answers on the site.
+
 There is no backend. Tests, keys and marks live in the tutor's browser
 (`localStorage`), so **Download backup** regularly. Timings come from the student's
 own clock, so this suits tutoring, not high-stakes exams. Students who browse the
