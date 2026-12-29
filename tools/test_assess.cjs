@@ -18,6 +18,19 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
       });
     }
     const button = (page, name) => page.getByRole('button', {name, exact: true});
+    async function downloadPaper(page, trigger, paper) {
+      const [file] = await Promise.all([page.waitForEvent('download', {timeout: 30000}), trigger.click()]);
+      assert.equal(file.suggestedFilename(), paper.title + '.pdf');
+      const bytes = [];
+      for await (const chunk of await file.createReadStream()) bytes.push(chunk);
+      const pdf = Buffer.concat(bytes).toString('latin1');
+      assert(pdf.startsWith('%PDF-') && pdf.trimEnd().endsWith('%%EOF'));
+      assert.deepEqual([...pdf.matchAll(/\(Question (\d+)\) Tj/g)].map(m => +m[1]), paper.qs.map((_, i) => i+1));
+      assert.equal((pdf.match(/\/Subtype \/Image\b/g) || []).length, paper.qs.length);
+      assert.equal(await page.locator('.paper-pdf').count(), 0);
+      // The time of creation and random PDF identifier differ across downloads.
+      return pdf.replace(/\/CreationDate.*|\/ID .*/g, '');
+    }
     await tutor.goto(site + '/assess.html');
     await button(tutor, 'Generate both papers').click();
     await tutor.waitForSelector('.saved');
@@ -71,6 +84,13 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
     }
 
     await tutor.reload();
+    const blank = await downloadPaper(tutor, button(tutor, 'Download PDF').nth(1), saved[1]);
+    // The final diagram in this full-page MAT scan reaches row 699.
+    const scanHeight = await tutor.evaluate(async () => {
+      const scan = await questionImage(null, {img: 'mat/img/2020b/Q1E.png', type: 'mcq', options: ['(a)', '(b)']}, 1);
+      return scan.height;
+    });
+    assert(scanHeight >= 699 && scanHeight < 750);
     await button(tutor, 'Student link').nth(1).click();
     const link = await tutor.locator('textarea').inputValue();
     const payload = JSON.parse(Buffer.from(link.split('#t=')[1], 'base64url'));
@@ -80,7 +100,8 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
     await student.goto(link);
     assert.equal(await student.locator('script[src*="questions.js"], script[src*="practice-bank.js"]').count(), 0);
     await student.locator('#app input').fill('Test Student');
-    await button(student, 'Start').click();
+    const startCopy = await downloadPaper(student, button(student, 'Start & download PDF'), saved[1]);
+    assert(startCopy === blank, 'The student and tutor should get the same blank paper');
     assert.equal(await student.locator('fieldset').count(), 20);
     const images = saved[1].qs.filter(q => q.img).length;
     assert.equal(await student.locator('.qimg').count(), images);
@@ -95,8 +116,13 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
     }, saved[1].qs);
     await student.reload();
     assert.equal(await student.locator('input:checked').count(), 20);
+    const inProgress = await downloadPaper(student, button(student, 'Download PDF'), saved[1]);
+    assert(inProgress === blank, 'The PDF must not include the student’s name or selected answers');
+    assert.equal(await student.locator('input:checked').count(), 20);
     await button(student, 'Submit').click();
     const code = await student.locator('textarea').inputValue();
+    assert.equal(await button(student, 'Download PDF').count(), 1);
+    assert.equal(await button(student, 'Download answers').count(), 1);
     await button(tutor, 'Back').click();
     await button(tutor, 'Mark a submission').click();
     await tutor.locator('textarea').fill(code);
@@ -113,6 +139,6 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
     }
     assert.equal(await tutor.evaluate(() => load('ap.tests', []).length), 5);
     assert.deepEqual(errors, []);
-    console.log('PASS: 100 mock pairs, logic placement, student link, autosave, marking and separate generators');
+    console.log('PASS: 100 mock pairs, logic placement, student link, tutor and student PDFs, autosave, marking and separate generators');
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });

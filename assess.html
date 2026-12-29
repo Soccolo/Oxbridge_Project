@@ -88,6 +88,11 @@ function toggleNav() {
 .assess label.opt{display:flex;margin:0;color:var(--ink);font-size:1rem}
 .assess .opt .pre{min-width:0}
 .assess .btn:disabled{opacity:.6;cursor:wait}
+.paper-pdf{position:absolute;top:0;left:-10000px;width:680px;background:white;color:#101827;font:16px/1.5 Georgia,serif;padding:4px;overflow-wrap:anywhere}
+.paper-pdf img{display:block;width:100%;height:auto}
+.paper-pdf .pre{white-space:pre-wrap}
+.paper-pdf .choice{margin:7px 0 0 12px}
+.paper-pdf .katex-display{overflow:visible}
 .assess .opts.inline{flex-direction:row;flex-wrap:wrap}
 .assess .muted{color:var(--ink-soft);font-size:.9rem}
 .assess .good{color:var(--ok)} .assess .bad{color:var(--bad)}
@@ -179,6 +184,116 @@ function scoreText(t, s) {
   const got = t.qs.reduce((n, q, i) => n + (+s.scores[i] || 0), 0), out = total(t);
   const todo = t.qs.filter((q, i) => s.scores[i] == null).length;
   return `${got} / ${out}` + (out ? ` (${Math.round(100 * got / out)}%)` : '') + (todo ? ` · ${todo} to mark` : '');
+}
+
+// Build a blank paper from the student copy, independent of the current screen or attempt.
+function paperButton(t) {
+  const b = btn('Download PDF', async () => {
+    if (!t.qs.length) return alert('Add at least one question first.');
+    b.disabled = true;
+    b.textContent = 'Preparing PDF…';
+    try { await paperPDF(studentCopy(t)); }
+    catch (e) { alert('Could not create the paper. ' + e.message); }
+    finally { b.disabled = false; b.textContent = 'Download PDF'; }
+  });
+  return b;
+}
+
+async function questionImage(stage, q, n) {
+  const img = qImg(q.img, '');
+  if (q.img && !img) throw new Error('Invalid image for question ' + n + '.');
+  if (!img && !q.text?.trim()) throw new Error('Question ' + n + ' is blank.');
+  // The archive scans already include their labelled options.
+  const choices = q.type === 'mcq' && (!img || q.options.some((o, j) => o !== letter(j) && o !== '(' + letter(j).toLowerCase() + ')'))
+    ? q.options.map((o, j) => math('div', optLabel(q, j), 'choice')) : [];
+  if (img) {
+    img.loading = 'eager';
+    img.className = '';
+    try { await img.decode(); }
+    catch { throw new Error('Could not load question ' + n + '. Check your connection and try again.'); }
+    if (!q.text && !choices.length) {
+      const scan = h('canvas', { width: img.naturalWidth, height: img.naturalHeight });
+      const ctx = scan.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, scan.width, scan.height);
+      ctx.drawImage(img, 0, 0);
+      // The 2020–23 second MAT papers include a page-turn footer in the bottom 50 pixels.
+      if (/^mat\/img\/202[0-3]b\/Q1[A-J]\.png$/.test(q.img) && scan.height >= 1200) {
+        const pixels = ctx.getImageData(0, 0, scan.width, scan.height - 50).data;
+        const last = pixels.findLastIndex(channel => channel < 245);
+        if (last >= 0) {
+          const trimmed = h('canvas', { width: scan.width, height: Math.floor(last / (4 * scan.width)) + 14 });
+          trimmed.getContext('2d').drawImage(scan, 0, 0);
+          return trimmed;
+        }
+      }
+      return scan;
+    }
+  }
+  stage.replaceChildren(...[img, q.text && math('div', q.text), ...choices].filter(Boolean));
+  if (stage.querySelector('.katex-error')) throw new Error('Check the maths in question ' + n + '.');
+  await document.fonts.ready;
+  return window.html2canvas(stage, {
+    scale: 2, width: stage.scrollWidth, windowWidth: 1024, logging: false, ignoreElements: el => el === app
+  });
+}
+
+async function paperPDF(t) {
+  await Promise.all([
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  ]);
+  if (!window.renderMathInElement) throw new Error('Maths rendering is unavailable. Reload the page and try again.');
+  const pdf = new window.jspdf.jsPDF('p', 'pt', 'a4');
+  const w = pdf.internal.pageSize.getWidth(), height = pdf.internal.pageSize.getHeight();
+  const margin = 42, right = w - margin, width = right - margin, bottom = height - 52;
+  const ink = '#10203a', blue = '#2149c2', grey = '#495a71';
+  const title = t.title.trim() || 'Question paper';
+  const time = t.mins ? t.mins + ' min' : 'Untimed';
+  function text(value, x, y, size, colour, weight = 'normal', align = 'left') {
+    pdf.setFont('helvetica', weight).setFontSize(size).setTextColor(colour).text(value, x, y, {align});
+  }
+  function header() {
+    const info = t.qs.length + (t.qs.length === 1 ? ' question' : ' questions') + '   /   ' +
+      total(t) + (total(t) === 1 ? ' mark' : ' marks') + '   /   ' + time;
+    pdf.setFont('helvetica', 'bold').setFontSize(16);
+    const lines = pdf.splitTextToSize(title, width - 190);
+    if (lines.length > 3) lines.splice(2, lines.length, lines[2] + '...');
+    text(lines, margin, 44, 16, ink, 'bold');
+    text(info, right, 44, 10, grey, 'normal', 'right');
+    const rule = 57 + 19 * (lines.length - 1);
+    pdf.setDrawColor(blue).setLineWidth(1.3).line(margin, rule, right, rule);
+    return rule + 18;
+  }
+  const stage = h('div', {className: 'paper-pdf'});
+  stage.setAttribute('aria-hidden', 'true');
+  document.body.append(stage);
+  try {
+    let y = header();
+    text('Name', margin, y + 5, 10, grey, 'bold');
+    pdf.setDrawColor('#8593a6').setLineWidth(.6).line(margin + 36, y + 6, margin + 223, y + 6);
+    text('Use the question numbers and marks in the shaded bars.', right, y + 5, 10, grey, 'normal', 'right');
+    y += 24;
+    for (const [i, q] of t.qs.entries()) {
+      const shot = await questionImage(stage, q, i + 1);
+      const ratio = shot.height / shot.width;
+      if (i && y + 32 + width * ratio > bottom) { pdf.addPage(); y = header(); }
+      const size = Math.min(width, (bottom - y - 32) / ratio);
+      pdf.setFillColor('#edf2ff').rect(margin, y, width, 23, 'F');
+      text('Question ' + (i + 1), margin + 8, y + 15, 11, blue, 'bold');
+      text(q.marks + (q.marks == 1 ? ' mark' : ' marks'), margin + 95, y + 15, 10, grey);
+      if (q.type === 'mcq') text('Answer   _______', right - 9, y + 15, 10, ink, 'normal', 'right');
+      pdf.addImage(shot.toDataURL('image/jpeg', .96), 'JPEG', (w - size) / 2, y + 32, size, size * ratio);
+      y += 52 + size * ratio;
+    }
+    const pages = pdf.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      pdf.setPage(i);
+      text('Advanced Mathematics for High School', margin, height - 27, 9, grey);
+      text('Page ' + i + ' of ' + pages, right, height - 27, 9, grey, 'normal', 'right');
+    }
+    pdf.save((title.replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 120) || 'Question paper') + '.pdf');
+  } finally { stage.remove(); }
 }
 
 // Load question banks only when a tutor asks for a mock.
@@ -321,7 +436,7 @@ function dashboard() {
           t.qs.length + (t.qs.length === 1 ? ' question' : ' questions'),
           total(t) + (total(t) === 1 ? ' mark' : ' marks'), t.mins ? t.mins + ' min' : 'Untimed'
         ].join(' · ') })),
-      h('div', {}, btn('Edit', () => edit(t)), btn('Student link', () => share(t)),
+      h('div', {}, btn('Edit', () => edit(t)), btn('Student link', () => share(t)), paperButton(t),
         btn('Results (' + (results[t.id]?.length || 0) + ')', () => resultsView(t)),
         btn('Delete', () => {
           if (!confirm(`Delete "${t.title}" and all its results? This cannot be undone.`)) return;
@@ -368,6 +483,7 @@ function edit(t) {
   }
 
   page('Edit assessment',
+    paperButton(t),
     h('p', { className: 'muted', textContent: 'Changes save automatically. If you change questions after sending the link, send the new link: submissions are always marked against the current questions.' }),
     field('Title', input(t.title, v => { t.title = v; persist(); })),
     field('Time limit in minutes (0 = untimed)', input(t.mins, v => { t.mins = Math.max(0, +v || 0); persist(); }, 'number')),
@@ -387,10 +503,10 @@ function share(t) {
   showCode('Student link: ' + t.title,
     'Send this link to your student. It contains the questions but not the answers or mark scheme.' +
     (location.protocol === 'file:' ? ' ⚠ This page is open from your own computer, so the link only works on this computer. Use the live website.' : ''),
-    link, null, dashboard);
+    link, null, dashboard, t);
 }
 
-function showCode(title, note, text, filename, back) {
+function showCode(title, note, text, filename, back, paper) {
   const ta = h('textarea', { value: text, readOnly: true, rows: 6, onfocus: e => e.target.select() });
   page(title, h('p', { textContent: note }), field('Code', ta),
     h('p', {},
@@ -399,7 +515,8 @@ function showCode(title, note, text, filename, back) {
         (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
           .then(() => alert('Copied.'), () => alert(document.execCommand('copy') ? 'Copied.' : 'Select the text and copy it manually.'));
       }, true),
-      filename ? btn('Download as file', () => download(filename, text)) : null,
+      filename ? btn('Download answers', () => download(filename, text)) : null,
+      paperButton(paper),
       back ? btn('Back', back) : null));
 }
 
@@ -501,20 +618,21 @@ function restore() {
 }
 
 // ---- student ----
-function take(t) {
+function take(t, downloadNow = false) {
   const key = 'ap.draft.' + t.id, d = load(key, null);
   if (d?.code) return submitted(t, d.code);
   if (!d) {
     const name = input('', () => {});
+    function start(withPDF) {
+      if (!name.value.trim()) return name.focus();
+      if (save(key, { name: name.value.trim(), started: Date.now(), answers: [] })) take(t, withPDF);
+    }
     return page(t.title,
       h('p', { textContent: `${t.qs.length} question${t.qs.length == 1 ? '' : 's'} · ${total(t)} marks · ` +
-        (t.mins ? `${t.mins} minutes. The timer starts when you press Start and keeps running if you close the page.` : 'untimed.') }),
+        (t.mins ? `${t.mins} minutes. Either button starts the timer. Downloading the paper or closing this page won’t pause it.` : 'untimed.') }),
+      h('p', { className: 'muted', textContent: 'You can work on paper. Enter and submit your answers on this page.' }),
       field('Your full name', name),
-      h('p', {}, btn('Start', () => {
-        if (!name.value.trim()) return name.focus();
-        save(key, { name: name.value.trim(), started: Date.now(), answers: [] });
-        take(t);
-      }, true)));
+      h('p', {}, btn('Start', () => start(false), true), btn('Start & download PDF', () => start(true))));
   }
   const keep = () => save(key, d);
   const finish = () => {
@@ -527,8 +645,10 @@ function take(t) {
     const prev = math('div', d.answers[i] || '', 'preview');
     return [field('Your answer (maths between \\( … \\) or $ … $)', area(d.answers[i], v => { d.answers[i] = v; keep(); setMath(prev, v); })), prev];
   };
+  const pdf = paperButton(t);
   page(t.title,
     h('p', { className: 'muted', textContent: `${d.name} · answers save automatically on this device.` }),
+    pdf,
     t.qs.map((q, i) => h('fieldset', {},
       h('legend', { textContent: `Question ${i + 1} · ${q.marks} mark${q.marks == 1 ? '' : 's'}` }),
       qImg(q.img, `Question ${i + 1}`), q.text ? math('div', q.text) : null,
@@ -550,12 +670,13 @@ function take(t) {
     upd();
     if (!d.code) tick = setInterval(upd, 1000);
   }
+  if (downloadNow) pdf.click();
 }
 
 function submitted(t, code) {
   showCode('Submitted ✓',
     'Send this code to your tutor: paste it into a message, or download the file and attach it.',
-    code, t.title.replace(/[\\/:*?"<>|]/g, '').trim() + ' - answers.txt', null);
+    code, t.title.replace(/[\\/:*?"<>|]/g, '').trim() + ' - answers.txt', null, t);
 }
 
 // self-check: codes round-trip unicode + LaTeX, student links never carry the key, marking, mock option detection
