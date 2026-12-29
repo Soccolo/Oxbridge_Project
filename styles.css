@@ -177,6 +177,7 @@ footer .inner{max-width:46rem;margin:0 auto}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:.2rem 0}
 /* ---------- practice arena ---------- */
 .topics{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0 .8rem}
+.worksheet-buttons{display:flex;flex-wrap:wrap;gap:.5rem;width:100%;padding-top:.75rem;border-top:1px solid var(--line)}
 .topic-btn{font-family:var(--display);font-size:.8rem;font-weight:600;cursor:pointer;
   border:1px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:8px;padding:.45rem .95rem;transition:border-color .14s,background .14s}

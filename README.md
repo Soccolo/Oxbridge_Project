@@ -160,17 +160,29 @@ official URLs, inspect the source layout and update the inventory assertions in
 Cambria Math/Arial glyph IDs; no font software is distributed. The papers and
 worked answers retain their original copyright notices and attribution.
 
-## Assess: tests and mock papers
-`assess.html` is a small AssessPrep-style tool for tutors. The tutor builds a test
-(multiple choice and written answers, LaTeX supported) or generates a mock:
+## Practice Arena and mock papers
+The Arena and Assess use the same questions in `practice-bank.js`, including
+`abstract-functions.js`, `practice-extra.js` and `practice-sets.js`. The two
+mixed-topic worksheets open in order at `practice.html?set=targeted` (32 questions)
+and `practice.html?set=challenge` (20 questions on arguments and counterexamples).
+They also contribute to random rounds by topic. Tag logic and proof questions
+with `t: "logic"` to keep them out of Paper 1.
 
-- **TMUA mock, Paper 1 or 2**: 20 questions, 75 minutes. Slot Qn is a random
-  past paper's Qn, so the real difficulty curve is kept. Keys come from `tmua/data`.
-  Each slot also has a 50% chance of being a MAT Q1 multiple-choice part at the matching
-  position (TMUA Q1–2 take MAT (a), …, Q19–20 take (j)), worth 1 mark and never repeated.
-- **MAT mock (Maths stream)**: Q1 (a)–(j) plus long Q2–Q5 from the classic-format
-  papers, 150 minutes. The Q1 keys are read from each official solution ("The answer
-  is (c)"), which works for 222 of 230 questions. The 8 without one are never picked.
+On `assess.html`, tutors can write a test or generate random mocks.
+
+- **TMUA** — Generate Paper 1, Paper 2 or both. Each paper has 20 questions
+  worth one mark each and lasts 75 minutes. Each paper uses all three sources.
+  The generator reserves the required questions, picks a source with equal
+  probability for each remaining slot, then randomises their order. TMUA
+  questions keep their original number from the corresponding paper. MAT
+  multiple-choice parts match the position (a for 1–2 through j for 19–20).
+  Generating both at once prevents repeats across the 40 questions.
+  Only Paper 2 draws from logic and proof, including two guaranteed Arena
+  logic questions. The filter also covers MAT reasoning questions filed under
+  other topics and the site's algorithms and games category.
+- **MAT mock (Maths stream)** — Q1 (a)–(j) plus long Q2–Q5, 150 minutes.
+  Both generators skip MAT multiple-choice questions without a readable
+  answer key and the cropped diagram in 2017 Q1(d).
 
 The tutor sends a **student link** that carries the questions (image paths, not
 images) but no answers or solutions. The student works against a timer, and answers

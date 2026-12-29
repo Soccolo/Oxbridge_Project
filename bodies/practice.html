@@ -1,8 +1,9 @@
 <div class="page">
 <p class="crumb"><b>Practice</b> · Timed-style sessions · All topics</p>
 <h1>Practice Arena</h1>
-<p class="lede">Practise 10 random questions by topic or work through a full 15-question abstract functions set.</p>
-<p>The two sets follow the worksheet order. Choose an answer to see the working and finish the set to see your score. For three warm-ups and the complete lists, visit <a href="functions.html#abstract-functions">Abstract functions</a>.</p>
+<p class="lede">Try 10 random questions or work through a whole set in order. Choose an answer to see the working.</p>
+<p>For a mix of topics, start with <strong>Targeted practice</strong>. In the <strong>Challenge</strong> set, look for the first step you can’t justify. Some arguments are correct all the way through.</p>
+<p>For abstract functions, try a random 10 or follow the two worksheets in <a href="functions.html#abstract-functions">§5.14</a>.</p>
 
 <div class="arena">
   <div class="topics" id="topicButtons">
@@ -11,401 +12,29 @@
     <button class="topic-btn" data-topic="geometry">Geometry &amp; Trig</button>
     <button class="topic-btn" data-topic="sequences">Sequences</button>
     <button class="topic-btn" data-topic="functions">Functions &amp; Logs</button>
-    <button class="topic-btn" data-topic="abstract1">Abstract functions · Set 1</button>
-    <button class="topic-btn" data-topic="abstract2">Abstract functions · Set 2 (harder)</button>
+    <button class="topic-btn" data-topic="abstract">Abstract functions · Random 10</button>
     <button class="topic-btn" data-topic="differentiation">Differentiation</button>
     <button class="topic-btn" data-topic="integration">Integration</button>
     <button class="topic-btn" data-topic="counting">Counting &amp; Probability</button>
     <button class="topic-btn" data-topic="logic">Logic (Paper 2)</button>
+    <div class="worksheet-buttons" role="group" aria-label="Full worksheets">
+      <button class="topic-btn" data-topic="targeted">Targeted practice · 32</button>
+      <button class="topic-btn" data-topic="challenge">Challenge · 20</button>
+      <button class="topic-btn" data-topic="abstract1">Abstract functions · Set 1</button>
+      <button class="topic-btn" data-topic="abstract2">Abstract functions · Set 2 (harder)</button>
+    </div>
   </div>
   <div class="scorebar"><span id="progressText">Choose a topic to begin</span><span id="seenText"></span></div>
   <div id="qArea"></div>
 </div>
 
 <script src="abstract-functions.js"></script>
+<script src="practice-extra.js"></script>
+<script src="practice-sets.js"></script>
+<script src="practice-bank.js"></script>
 <script>
 (function(){
-var BANK = [
-// ---------------- ALGEBRA (10) ----------------
-{t:"algebra", q:"How many distinct real solutions does the equation \\((x^2-4)(x^2+4)(x^2-2x+1)=0\\) have?",
- o:["2","3","4","5","6"], a:1,
- s:"\\(x^2-4=0\\) gives \\(x=\\pm2\\); \\(x^2+4=0\\) has no real solutions; \\((x-1)^2=0\\) gives \\(x=1\\) (repeated, but one <em>distinct</em> solution). Three in total (<a href='algebra.html'>Algebra</a>)."},
-{t:"algebra", q:"The quadratic \\(x^2+kx+9\\) has two distinct real roots, both negative. The complete set of possible values of \\(k\\) is:",
- o:["\\(k&gt;6\\)","\\(k&gt;0\\)","\\(k&lt;-6\\) or \\(k&gt;6\\)","\\(k\\ge6\\)","\\(-6&lt;k&lt;6\\)"], a:0,
- s:"Distinct roots: \\(k^2&gt;36\\). Both negative: sum \\(=-k&lt;0\\) so \\(k&gt;0\\); product \\(9&gt;0\\) automatic. Intersection: \\(k&gt;6\\). The bare discriminant is the trap (<a href='algebra.html'>Vieta</a>)."},
-{t:"algebra", q:"What is the remainder when \\(x^3-2x^2+5\\) is divided by \\(x+1\\)?",
- o:["2","\\(-2\\)","4","8","0"], a:0,
- s:"Remainder theorem: evaluate at \\(x=-1\\): \\(-1-2+5=2\\) (<a href='algebra.html'>Algebra §3.4</a>)."},
-{t:"algebra", q:"The coefficient of \\(x^3\\) in the expansion of \\((2-x)^5\\) is:",
- o:["\\(-40\\)","40","\\(-80\\)","80","\\(-10\\)"], a:0,
- s:"\\(\\binom53\\,2^2(-1)^3=10\\cdot4\\cdot(-1)=-40\\). Carry the sign with the term (<a href='counting.html'>coefficient extraction</a>)."},
-{t:"algebra", q:"The roots of \\(x^2-6x+4=0\\) are \\(\\alpha\\) and \\(\\beta\\). The value of \\(\\alpha^2+\\beta^2\\) is:",
- o:["28","32","36","20","44"], a:0,
- s:"\\(\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta=36-8=28\\) — Vieta without ever finding the roots (<a href='algebra.html'>Algebra §3.4</a>)."},
-{t:"algebra", q:"For how many integer values of \\(k\\) does \\(x^2+kx+12=0\\) have two integer roots (not necessarily distinct)?",
- o:["6","3","4","8","12"], a:0,
- s:"If the roots are integers, their product is \\(12\\), so they have the same sign. The positive pairs \\((1,12),(2,6),(3,4)\\) give sums \\(13,8,7\\). Negating both roots gives the three opposite sums. Since \\(k\\) is minus the sum, the six possibilities are \\(\\pm13,\\pm8,\\pm7\\)."},
-{t:"algebra", q:"The solution set of \\(x^2-5x+6&lt;0\\) is:",
- o:["\\(2&lt;x&lt;3\\)","\\(x&lt;2\\) or \\(x&gt;3\\)","\\(x&gt;3\\)","\\(x&lt;2\\)","\\(-3&lt;x&lt;-2\\)"], a:0,
- s:"\\((x-2)(x-3)&lt;0\\): an upward parabola is negative <em>between</em> its roots: \\(2&lt;x&lt;3\\). The outside region is the trap — sketch the parabola (<a href='algebra.html'>Algebra §3.8</a>)."},
-{t:"algebra", q:"Given that \\(x+\\dfrac1x=3\\), the value of \\(x^2+\\dfrac1{x^2}\\) is:",
- o:["7","9","11","6","8"], a:0,
- s:"Square the given: \\(x^2+2+\\frac1{x^2}=9\\), so \\(x^2+\\frac1{x^2}=7\\). No need to find \\(x\\)."},
-{t:"algebra", q:"The cubic \\(x^3+ax+b\\) (note: no \\(x^2\\) term) has roots 1 and 2. The value of \\(b\\) is:",
- o:["6","\\(-6\\)","2","\\(-2\\)","3"], a:0,
- s:"No \\(x^2\\) term means the roots sum to 0, so the third root is \\(-3\\). Then \\(b=-(1\\cdot2\\cdot(-3))=6\\). Check: \\((x-1)(x-2)(x+3)=x^3-7x+6\\) ✓ (<a href='algebra.html'>Vieta</a>)."},
-{t:"algebra", q:"The solution set of \\(|2x-3|&lt;5\\) is:",
- o:["\\(-1&lt;x&lt;4\\)","\\(x&lt;4\\)","\\(x&lt;-1\\) or \\(x&gt;4\\)","\\(1&lt;x&lt;4\\)","\\(-4&lt;x&lt;1\\)"], a:0,
- s:"\\(|u|&lt;5\\iff-5&lt;u&lt;5\\): \\(-5&lt;2x-3&lt;5\\), so \\(-1&lt;x&lt;4\\)."},
-// ---------------- GEOMETRY (10) ----------------
-{t:"geometry", q:"The circle \\(x^2+y^2-6x+8y=0\\) has radius:",
- o:["3","4","5","\\(\\sqrt7\\)","25"], a:2,
- s:"\\((x-3)^2+(y+4)^2=25\\): radius 5; it passes through the origin since the constant term is 0 (<a href='geometry.html'>Geometry §G.3</a>)."},
-{t:"geometry", q:"How many solutions does \\(\\sin2\\theta=\\sin\\theta\\) have in \\(0\\le\\theta&lt;2\\pi\\)?",
- o:["2","3","4","5","6"], a:2,
- s:"Factor before dividing. The equation becomes \\(\\sin\\theta(2\\cos\\theta-1)=0\\). The first factor gives \\(0,\\pi\\), and the second gives \\(\\pi/3,5\\pi/3\\). The endpoint \\(2\\pi\\) is excluded. See <a href='logic.html#proof-audit'>Proof E</a> for the two ways solutions get lost."},
-{t:"geometry", q:"The line \\(y=x+c\\) is tangent to the circle \\(x^2+y^2=8\\), and \\(c&gt;0\\). Then \\(c\\) equals:",
- o:["2","\\(2\\sqrt2\\)","4","\\(4\\sqrt2\\)","8"], a:2,
- s:"Distance from the origin to \\(x-y+c=0\\) equals \\(2\\sqrt2\\): \\(\\frac{|c|}{\\sqrt2}=2\\sqrt2\\), so \\(c=4\\) (<a href='geometry.html'>Geometry §G.2</a>)."},
-{t:"geometry", q:"A triangle has sides 5, 7 and 8. The angle opposite the side of length 7 is:",
- o:["\\(30^\\circ\\)","\\(45^\\circ\\)","\\(60^\\circ\\)","\\(90^\\circ\\)","\\(120^\\circ\\)"], a:2,
- s:"Cosine rule: \\(\\cos\\theta=\\frac{25+64-49}{80}=\\frac12\\): \\(60^\\circ\\) (<a href='geometry.html'>Geometry §G.4</a>)."},
-{t:"geometry", q:"The perpendicular bisector of the segment joining \\(A(1,2)\\) and \\(B(5,4)\\) has equation:",
- o:["\\(y=-2x+9\\)","\\(y=-2x+3\\)","\\(y=\\tfrac12x+\\tfrac32\\)","\\(y=2x-3\\)","\\(y=-\\tfrac12x+\\tfrac92\\)"], a:0,
- s:"Midpoint \\((3,3)\\); slope of \\(AB\\) is \\(\\tfrac12\\), so the bisector has slope \\(-2\\): \\(y-3=-2(x-3)\\), i.e. \\(y=-2x+9\\) (<a href='geometry.html'>Geometry §G.2</a>)."},
-{t:"geometry", q:"A sector of a circle of radius 6 subtends an angle of \\(\\dfrac\\pi3\\) at the centre. Its area is:",
- o:["\\(6\\pi\\)","\\(12\\pi\\)","\\(3\\pi\\)","\\(2\\pi\\)","\\(36\\pi\\)"], a:0,
- s:"\\(\\frac12r^2\\theta=\\frac12\\cdot36\\cdot\\frac\\pi3=6\\pi\\) (and the arc length is \\(r\\theta=2\\pi\\)) (<a href='geometry.html'>Geometry §G.4</a>)."},
-{t:"geometry", q:"The greatest value of \\(5\\sin\\theta-12\\cos\\theta\\) is:",
- o:["13","17","7","5","12"], a:0,
- s:"Harmonic form: \\(R=\\sqrt{25+144}=13\\), so the expression is \\(13\\sin(\\theta+\\alpha)\\) with maximum 13 — no calculus needed (<a href='geometry.html'>Geometry §G.5</a>)."},
-{t:"geometry", q:"The circles \\(x^2+y^2=4\\) and \\((x-6)^2+(y-8)^2=9\\) do not meet. The shortest distance between them is:",
- o:["5","10","4","6","7"], a:0,
- s:"Centres \\((0,0)\\) and \\((6,8)\\) are 10 apart; subtract both radii: \\(10-2-3=5\\) — measured along the line of centres (<a href='geometry.html'>Geometry §G.3</a>)."},
-{t:"geometry", q:"How many solutions does \\(\\cos^2\\theta-\\sin^2\\theta=\\tfrac12\\) have in \\(0\\le\\theta\\le\\pi\\)?",
- o:["2","1","3","4","0"], a:0,
- s:"The left side is \\(\\cos2\\theta\\). With \\(2\\theta\\in[0,2\\pi]\\): \\(2\\theta=\\tfrac\\pi3\\) or \\(\\tfrac{5\\pi}3\\), so \\(\\theta=\\tfrac\\pi6,\\tfrac{5\\pi}6\\): two solutions (<a href='geometry.html'>double angles</a>)."},
-{t:"geometry", q:"The distance from the origin to the point \\((2,3,6)\\) is:",
- o:["7","\\(\\sqrt{13}\\)","11","6","5"], a:0,
- s:"\\(\\sqrt{4+9+36}=\\sqrt{49}=7\\) — Pythagoras applied twice (<a href='geometry.html'>Geometry §G.6</a>)."},
-// ---------------- SEQUENCES (10) ----------------
-{t:"sequences", q:"A geometric series has first term 6 and sum to infinity 8. Its second term is:",
- o:["\\(\\tfrac32\\)","2","3","\\(\\tfrac43\\)","\\(\\tfrac12\\)"], a:0,
- s:"\\(\\frac6{1-r}=8\\) gives \\(r=\\tfrac14\\); second term \\(\\tfrac32\\) (<a href='sequences.html'>Sequences §4.4</a>)."},
-{t:"sequences", q:"In an arithmetic sequence, \\(a_3=10\\) and \\(a_7=26\\). The sum of the first 10 terms is:",
- o:["180","200","220","240","400"], a:1,
- s:"\\(4d=16\\Rightarrow d=4\\), \\(a_1=2\\); \\(S_{10}=\\tfrac{10}2(4+36)=200\\) (<a href='sequences.html'>Sequences §4.2</a>)."},
-{t:"sequences", q:"The sequence satisfies \\(u_{n+1}=\\dfrac1{1-u_n}\\) with \\(u_1=2\\). The value of \\(u_{100}\\) is:",
- o:["2","\\(-1\\)","\\(\\tfrac12\\)","\\(-\\tfrac12\\)","1"], a:0,
- s:"Write out the first four terms, \\(2,-1,\\tfrac12,2\\). Once 2 returns, the rule forces all subsequent terms to repeat in order. There are 99 steps from term 1 to term 100, exactly 33 whole cycles, so \\(u_{100}=2\\). Try the same substitution in <a href='functions.html#af-2-2'>Set 2, Question 2</a>."},
-{t:"sequences", q:"The sum \\(1+3+5+\\dots+99\\) of the first 50 odd numbers is:",
- o:["2500","2450","4950","5000","2550"], a:0,
- s:"The first \\(n\\) odd numbers sum to \\(n^2\\) (an arithmetic series with \\(a_1=1, d=2\\)): \\(50^2=2500\\)."},
-{t:"sequences", q:"A geometric sequence has \\(a_2=6\\) and \\(a_5=48\\). Its first term is:",
- o:["3","2","6","\\(\\tfrac32\\)","4"], a:0,
- s:"\\(\\frac{a_5}{a_2}=r^3=8\\Rightarrow r=2\\), so \\(a_1=\\frac{a_2}r=3\\)."},
-{t:"sequences", q:"The sequence satisfies \\(u_{n+1}=3u_n-2\\) with \\(u_1=2\\). The value of \\(u_5\\) is:",
- o:["82","80","244","41","121"], a:0,
- s:"Either iterate (\\(2,4,10,28,82\\)) or solve: the fixed point is 1, and \\(u_n-1=3^{n-1}(u_1-1)\\), so \\(u_n=3^{n-1}+1\\) — the first-order template of <a href='sequences.html'>Sequences §4.2</a>."},
-{t:"sequences", q:"\\(\\displaystyle\\sum_{k=1}^{10}(2k+1)=\\)",
- o:["120","110","130","100","132"], a:0,
- s:"\\(2\\cdot\\frac{10\\cdot11}2+10=110+10=120\\)."},
-{t:"sequences", q:"The least number of terms of \\(1+2+4+8+\\dots\\) needed for the sum to exceed 1000 is:",
- o:["10","9","11","8","12"], a:0,
- s:"\\(S_n=2^n-1\\); need \\(2^n&gt;1001\\): \\(2^9=512\\) fails, \\(2^{10}=1024\\) works: \\(n=10\\) (<a href='sequences.html'>geometric sums</a>)."},
-{t:"sequences", q:"An arithmetic sequence has \\(S_n=2n^2+n\\) for every \\(n\\). Its common difference is:",
- o:["4","3","2","5","1"], a:0,
- s:"\\(a_n=S_n-S_{n-1}=4n-1\\), so \\(d=4\\). (Quick check: \\(a_1=S_1=3\\), \\(a_2=S_2-S_1=10-3=7\\).)"},
-{t:"sequences", q:"The sequence satisfies \\(a_{n+1}=1-\\dfrac1{a_n}\\) with \\(a_1=2\\). The value of \\(a_{50}\\) is:",
- o:["\\(\\tfrac12\\)","2","\\(-1\\)","1","\\(-\\tfrac12\\)"], a:0,
- s:"\\(2\\to\\tfrac12\\to-1\\to2\\): period 3; \\(50\\equiv2\\pmod3\\), so \\(a_{50}=a_2=\\tfrac12\\)."},
-// ---------------- FUNCTIONS (10) ----------------
-{t:"functions", q:"The equation \\(\\log_2(x)+\\log_2(x-2)=3\\) has solution set:",
- o:["\\(\\{4\\}\\)","\\(\\{4,-2\\}\\)","\\(\\{-2\\}\\)","\\(\\{3\\}\\)","no solutions"], a:0,
- s:"\\(x(x-2)=8\\) gives \\(x=4\\) or \\(-2\\), but the logarithms require \\(x&gt;2\\): only \\(\\{4\\}\\). Set the domain first (<a href='functions.html'>Functions §5.2</a>)."},
-{t:"functions", q:"The sum of all real solutions of \\(9^x-4\\cdot3^x+3=0\\) is:",
- o:["0","1","3","4","2"], a:1,
- s:"Write \\(9^x=(3^x)^2\\) and put \\(t=3^x&gt;0\\). The equation factors as \\((t-1)(t-3)=0\\). Both values are positive, so solve \\(3^x=1\\) and \\(3^x=3\\). The question asks for the sum of the exponents, \\(0+1=1\\)."},
-{t:"functions", q:"The point \\((1,5)\\) lies on \\(y=f(x)\\). The corresponding point on \\(y=f(x-2)+3\\) is:",
- o:["\\((3,8)\\)","\\((-1,8)\\)","\\((3,2)\\)","\\((-1,2)\\)","\\((1,8)\\)"], a:0,
- s:"The point tells us \\(f(1)=5\\). To reuse that value, make the new input equal to 1. Solving \\(x-2=1\\) gives \\(x=3\\). The new height is \\(5+3=8\\), giving \\((3,8)\\). See <a href='functions.html'>translations</a>."},
-{t:"functions", q:"\\(\\log_3\\!\\left(81\\sqrt3\\right)=\\)",
- o:["\\(\\tfrac92\\)","4","5","\\(\\tfrac72\\)","\\(\\tfrac{17}4\\)"], a:0,
- s:"\\(81\\sqrt3=3^4\\cdot3^{1/2}=3^{9/2}\\), so the log is \\(\\tfrac92\\) (<a href='functions.html'>laws of logarithms</a>)."},
-{t:"functions", q:"The range of \\(f(x)=x^2-4x+7\\) over all real \\(x\\) is:",
- o:["\\(y\\ge3\\)","\\(y\\ge7\\)","\\(y\\ge-3\\)","all real \\(y\\)","\\(y\\ge2\\)"], a:0,
- s:"Complete the square: \\((x-2)^2+3\\ge3\\), with equality at \\(x=2\\)."},
-{t:"functions", q:"The graphs of \\(y=e^x\\) and \\(y=2-x\\) intersect at exactly how many points?",
- o:["1","0","2","3","infinitely many"], a:0,
- s:"Let \\(h(x)=e^x+x-2\\). We have \\(h(0)=-1\\) and \\(h(1)=e-1&gt;0\\). Continuity gives a crossing between 0 and 1. Since \\(h'(x)=e^x+1&gt;0\\) everywhere, there cannot be a second crossing."},
-{t:"functions", q:"Given \\(2^x=5\\), the value of \\(8^x\\) is:",
- o:["125","15","10","40","25"], a:0,
- s:"\\(8^x=(2^3)^x=(2^x)^3=5^3=125\\)."},
-{t:"functions", q:"The asymptotes of \\(f(x)=\\dfrac{x+2}{x-1}\\) intersect at the point:",
- o:["\\((1,1)\\)","\\((1,-2)\\)","\\((-2,1)\\)","\\((0,-2)\\)","\\((1,0)\\)"], a:0,
- s:"Divide first to get \\(f(x)=1+3/(x-1)\\). The fraction becomes unbounded near \\(x=1\\) and tends to zero as \\(|x|\\) grows. The two <a href='functions.html'>asymptotes</a> are \\(x=1\\) and \\(y=1\\), meeting at \\((1,1)\\)."},
-{t:"functions", q:"The solution of \\(4^x=8^{x-1}\\) is:",
- o:["3","1","2","\\(\\tfrac32\\)","\\(-3\\)"], a:0,
- s:"Common base 2: \\(2^{2x}=2^{3x-3}\\), so \\(2x=3x-3\\), \\(x=3\\)."},
-{t:"functions", q:"The minimum value of \\(2^x+2^{-x}\\) over all real \\(x\\) is:",
- o:["2","1","0","\\(\\sqrt2\\)","4"], a:0,
- s:"AM–GM (<a href='algebra.html'>Algebra §3.8</a>): \\(2^x+2^{-x}\\ge2\\sqrt{2^x\\cdot2^{-x}}=2\\), with equality at \\(x=0\\)."},
-// ---------------- DIFFERENTIATION (10) ----------------
-{t:"differentiation", q:"The local maximum value of \\(y=x^3-3x\\) is:",
- o:["2","\\(-2\\)","0","1","3"], a:0,
- s:"Stationary at \\(x=\\pm1\\); \\(y''=6x&lt;0\\) at \\(x=-1\\): maximum value \\(y(-1)=2\\). The value, not the location (<a href='differentiation.html'>Differentiation</a>)."},
-{t:"differentiation", q:"The tangent to \\(y=x^2\\) at the point where \\(x=3\\) crosses the \\(x\\)-axis at \\(x=\\) :",
- o:["\\(\\tfrac32\\)","\\(\\tfrac23\\)","3","\\(-9\\)","9"], a:0,
- s:"\\(y=6x-9\\) through \\((3,9)\\); zero at \\(x=\\tfrac32\\) — exactly one Newton–Raphson step (<a href='differentiation.html'>§6.5</a>)."},
-{t:"differentiation", q:"If \\(f(x)=(2x+1)^5\\), then \\(f'(0)\\) equals:",
- o:["5","10","2","32","80"], a:1,
- s:"Chain rule: \\(5(2x+1)^4\\cdot2\\) at 0 is 10. Forgetting the \\(\\times2\\) gives the trap (<a href='differentiation.html'>§6.3</a>)."},
-{t:"differentiation", q:"The gradient of \\(y=x^3\\) at the point where \\(y=27\\) is:",
- o:["27","9","18","3","81"], a:0,
- s:"\\(y=27\\Rightarrow x=3\\); \\(y'=3x^2=27\\). (A curiosity: on \\(y=x^3\\), gradient equals \\(y\\) exactly when \\(3x^2=x^3\\), i.e. \\(x=0\\) or 3.)"},
-{t:"differentiation", q:"How many stationary points does \\(f(x)=x^4-8x^2\\) have?",
- o:["3","2","1","4","0"], a:0,
- s:"\\(f'(x)=4x^3-16x=4x(x-2)(x+2)\\): three zeros, \\(x=0,\\pm2\\) (a maximum between two minima — sketch it)."},
-{t:"differentiation", q:"The normal to \\(y=x^2-3x\\) at the point where \\(x=2\\) has \\(y\\)-intercept:",
- o:["0","\\(-2\\)","2","\\(-4\\)","1"], a:0,
- s:"Point \\((2,-2)\\); gradient \\(2x-3=1\\), so normal slope \\(-1\\): \\(y=-2-(x-2)=-x\\) — through the origin, \\(y\\)-intercept 0 (<a href='functions.html'>tangents and normals</a>)."},
-{t:"differentiation", q:"The function \\(f(x)=x^3+3x^2+5x\\) is increasing for:",
- o:["all real \\(x\\)","\\(x&gt;-1\\)","\\(x&lt;-1\\)","\\(x&gt;0\\)","no \\(x\\)"], a:0,
- s:"\\(f'(x)=3x^2+6x+5\\) has discriminant \\(36-60&lt;0\\) and positive leading coefficient: always positive (<a href='algebra.html'>sign of a quadratic</a>), so \\(f\\) increases everywhere."},
-{t:"differentiation", q:"The curve \\(y=ax^2+bx\\) passes through \\((1,3)\\) with gradient 5 there. The value of \\(a\\) is:",
- o:["2","1","3","\\(-2\\)","5"], a:0,
- s:"\\(a+b=3\\) and \\(2a+b=5\\); subtracting, \\(a=2\\) (and \\(b=1\\)) — a two-equation system (<a href='algebra.html'>Algebra §3.6</a>)."},
-{t:"differentiation", q:"\\(\\displaystyle\\lim_{h\\to0}\\frac{(2+h)^3-8}{h}=\\)",
- o:["12","8","6","0","4"], a:0,
- s:"This <em>is</em> the definition of the derivative of \\(x^3\\) at \\(x=2\\): \\(3\\cdot2^2=12\\). Recognising the definition beats expanding (<a href='differentiation.html'>first principles</a>)."},
-{t:"differentiation", q:"A particle moves with \\(x(t)=t^3-6t^2+9t\\). Its velocity is zero at \\(t=\\) :",
- o:["1 and 3","0 and 3","1 and 2","2 and 3","only 3"], a:0,
- s:"\\(v=3t^2-12t+9=3(t-1)(t-3)\\): zero at \\(t=1\\) and \\(t=3\\) (<a href='mechanics.html'>kinematics</a>)."},
-// ---------------- INTEGRATION (10) ----------------
-{t:"integration", q:"\\(\\displaystyle\\int_0^1\\left(3x^2+2x\\right)\\mathrm dx=\\)",
- o:["1","2","3","\\(\\tfrac52\\)","\\(\\tfrac32\\)"], a:1,
- s:"\\(\\left[x^3+x^2\\right]_0^1=2\\) (<a href='integration.html'>Integration §7.5</a>)."},
-{t:"integration", q:"The total area enclosed between \\(y=4-x^2\\) and the \\(x\\)-axis is:",
- o:["\\(\\tfrac{16}3\\)","\\(\\tfrac{32}3\\)","8","\\(\\tfrac{64}3\\)","16"], a:1,
- s:"Roots \\(\\pm2\\), curve above the axis between them; by symmetry \\(2\\left(8-\\tfrac83\\right)=\\tfrac{32}3\\) (<a href='integration.html'>§7.6</a>)."},
-{t:"integration", q:"\\(\\displaystyle\\int_1^4\\frac{\\mathrm dx}{\\sqrt x}=\\)",
- o:["2","1","\\(\\tfrac32\\)","4","\\(\\tfrac72\\)"], a:0,
- s:"\\(\\left[2\\sqrt x\\right]_1^4=4-2=2\\)."},
-{t:"integration", q:"The trapezium rule with 2 strips estimates \\(\\int_0^2f(x)\\,\\mathrm dx\\), where \\(f(0)=1,f(1)=4,f(2)=9\\). The estimate is:",
- o:["9","14","7","18","10"], a:0,
- s:"The strip width is \\((2-0)/2=1\\). The two trapezia have areas \\((1+4)/2\\) and \\((4+9)/2\\). Their sum is 9. The middle height appears twice because both strips use it. See the <a href='integration.html'>trapezium rule</a>."},
-{t:"integration", q:"\\(F'(x)=6x^2-4x+1\\) and \\(F(0)=2\\). Then \\(F(1)=\\)",
- o:["3","1","2","5","4"], a:0,
- s:"\\(F(x)=2x^3-2x^2+x+C\\); \\(F(0)=2\\) gives \\(C=2\\), so \\(F(1)=2-2+1+2=3\\). The constant of integration earns its keep (<a href='integration.html'>§7.2</a>)."},
-{t:"integration", q:"\\(\\displaystyle\\int_0^{\\pi}\\sin x\\,\\mathrm dx=\\)",
- o:["2","0","1","\\(\\pi\\)","\\(-2\\)"], a:0,
- s:"\\(\\left[-\\cos x\\right]_0^{\\pi}=1+1=2\\). (Over \\([0,2\\pi]\\) it would be 0 — signed area.)"},
-{t:"integration", q:"\\(\\displaystyle\\int_{-2}^{2}\\left(x^3+3x^2\\right)\\mathrm dx=\\)",
- o:["16","0","8","24","32"], a:0,
- s:"Pair each \\(x\\) with \\(-x\\). The cubes cancel and the two terms in \\(3x^2\\) agree. Thus the integral is \\(2\\int_0^2 3x^2\\,dx=2(2^3-0)=16\\). Try this with an unknown function in <a href='functions.html#af-1-9'>Set 1, Question 9</a>."},
-{t:"integration", q:"The area enclosed between \\(y=x\\) and \\(y=x^3\\) for \\(x\\ge0\\) is:",
- o:["\\(\\tfrac14\\)","\\(\\tfrac12\\)","1","\\(\\tfrac13\\)","\\(\\tfrac34\\)"], a:0,
- s:"They meet at \\(x=0,1\\), with the line on top: \\(\\int_0^1(x-x^3)\\,\\mathrm dx=\\tfrac12-\\tfrac14=\\tfrac14\\) (<a href='integration.html'>area between curves</a>)."},
-{t:"integration", q:"Given \\(\\displaystyle\\int_1^a2x\\,\\mathrm dx=15\\) with \\(a&gt;0\\), the value of \\(a\\) is:",
- o:["4","8","16","\\(\\sqrt{15}\\)","3"], a:0,
- s:"\\(a^2-1=15\\), so \\(a=4\\)."},
-{t:"integration", q:"The region under \\(y=x\\) for \\(0\\le x\\le3\\) is rotated fully about the \\(x\\)-axis. The volume generated is:",
- o:["\\(9\\pi\\)","\\(27\\pi\\)","\\(3\\pi\\)","\\(18\\pi\\)","9"], a:0,
- s:"\\(V=\\pi\\int_0^3x^2\\,\\mathrm dx=9\\pi\\) — a cone with \\(r=h=3\\): \\(\\tfrac13\\pi\\cdot9\\cdot3\\) ✓ (<a href='integration.html'>solids of revolution</a>)."},
-// ---------------- COUNTING (10) ----------------
-{t:"counting", q:"The constant term in the expansion of \\(\\left(2x+\\dfrac1x\\right)^4\\) is:",
- o:["24","6","8","16","4"], a:0,
- s:"Power \\(x^{4-2k}\\) vanishes at \\(k=2\\): \\(\\binom42\\cdot2^2=24\\) (<a href='counting.html'>§C.2</a>)."},
-{t:"counting", q:"A committee of 3 is chosen from 5 boys and 4 girls. The number of committees with at least 2 girls is:",
- o:["34","30","40","84","24"], a:0,
- s:"\\(\\binom42\\binom51+\\binom43=30+4=34\\)."},
-{t:"counting", q:"Two fair dice are rolled. The probability that the product of the scores is even is:",
- o:["\\(\\tfrac34\\)","\\(\\tfrac12\\)","\\(\\tfrac23\\)","\\(\\tfrac56\\)","\\(\\tfrac14\\)"], a:0,
- s:"Odd product needs both odd: \\(\\tfrac14\\); complement \\(\\tfrac34\\) (<a href='counting.html'>§C.3</a>)."},
-{t:"counting", q:"The coefficient of \\(x^2\\) in the expansion of \\((1+2x)^5\\) is:",
- o:["40","10","20","80","32"], a:0,
- s:"\\(\\binom52\\cdot2^2=10\\cdot4=40\\)."},
-{t:"counting", q:"The number of distinct arrangements of the letters of LEVEL is:",
- o:["30","60","120","20","24"], a:0,
- s:"Five letters with two L's and two E's identical: \\(\\frac{5!}{2!\\,2!}=30\\) (<a href='counting.html'>§C.1</a>)."},
-{t:"counting", q:"Using each of the digits 1–5 exactly once, how many odd five-digit numbers can be formed?",
- o:["72","48","60","120","24"], a:0,
- s:"Last digit from \\(\\{1,3,5\\}\\) (3 ways), the rest in any order (\\(4!\\)): \\(3\\cdot24=72\\). Constrain the most restricted position first."},
-{t:"counting", q:"A fair coin is tossed 3 times. The probability of at least one head is:",
- o:["\\(\\tfrac78\\)","\\(\\tfrac12\\)","\\(\\tfrac34\\)","\\(\\tfrac58\\)","\\(\\tfrac18\\)"], a:0,
- s:"Complement of \"all tails\": \\(1-\\tfrac18=\\tfrac78\\) — \"at least one\" almost always means complement (<a href='counting.html'>§C.1</a>)."},
-{t:"counting", q:"The coefficient of \\(x^3\\) in \\((1+x)^2(1+2x)^3\\) is:",
- o:["38","32","26","44","20"], a:0,
- s:"\\((1+2x+x^2)(1+6x+12x^2+8x^3)\\); collect \\(x^3\\): \\(1\\cdot8+2\\cdot12+1\\cdot6=38\\) — sum over the ways the powers combine (<a href='counting.html'>§C.2</a>, step 4)."},
-{t:"counting", q:"A bag holds 4 red and 2 blue balls; two are drawn without replacement. The probability they are the same colour is:",
- o:["\\(\\tfrac7{15}\\)","\\(\\tfrac25\\)","\\(\\tfrac8{15}\\)","\\(\\tfrac12\\)","\\(\\tfrac7{30}\\)"], a:0,
- s:"\\(P(RR)+P(BB)=\\tfrac46\\cdot\\tfrac35+\\tfrac26\\cdot\\tfrac15=\\tfrac{12}{30}+\\tfrac2{30}=\\tfrac7{15}\\) — update the bag after the first draw (<a href='statistics.html'>conditional probability</a>)."},
-{t:"counting", q:"The coefficient of \\(x^3\\) in the expansion of \\(\\left(x^2+\\dfrac1x\\right)^6\\) is:",
- o:["20","15","6","60","12"], a:0,
- s:"Choose \\(1/x\\) from \\(k\\) brackets and \\(x^2\\) from the remaining \\(6-k\\). This gives \\(x^{2(6-k)-k}=x^{12-3k}\\). For \\(x^3\\) we need \\(k=3\\). There are \\(\\binom63=20\\) ways to choose those brackets."},
-// ---------------- LOGIC (10) ----------------
-{t:"logic", q:"The negation of \"for all \\(x&gt;0\\), \\(f(x)\\ge2\\)\" is:",
- o:["There exists \\(x&gt;0\\) with \\(f(x)&lt;2\\)","For all \\(x&gt;0\\), \\(f(x)&lt;2\\)","There exists \\(x&gt;0\\) with \\(f(x)\\le2\\)","For all \\(x\\le0\\), \\(f(x)&lt;2\\)","There exists \\(x\\le0\\) with \\(f(x)&lt;2\\)"], a:0,
- s:"Flip the quantifier, deny the inequality (\\(\\ge\\) becomes \\(&lt;\\)), leave the domain alone (<a href='logic.html'>Logic §L.2</a>)."},
-{t:"logic", q:"For real \\(x\\), the condition \\(x&gt;4\\) is ______ for \\(x^2&gt;16\\).",
- o:["sufficient but not necessary","necessary but not sufficient","necessary and sufficient","neither necessary nor sufficient","equivalent"], a:0,
- s:"\\(x&gt;4\\Rightarrow x^2&gt;16\\) (sufficient); \\(x=-5\\) breaks necessity. Translate with the <a href='logic.html'>dictionary</a>, then hunt counterexamples both ways."},
-{t:"logic", q:"The contrapositive of \"if \\(n^2\\) is odd, then \\(n\\) is odd\" is:",
- o:["If \\(n\\) is even, then \\(n^2\\) is even","If \\(n\\) is odd, then \\(n^2\\) is odd","If \\(n^2\\) is even, then \\(n\\) is even","If \\(n\\) is odd, then \\(n^2\\) is even","If \\(n^2\\) is odd, then \\(n\\) is even"], a:0,
- s:"Negate both sides and swap. Option B is the converse, C the inverse — both independent of the original (<a href='logic.html'>§L.3</a>)."},
-{t:"logic", q:"A student argues: (1) \\((-1)^2=1\\). (2) \\(1^2=1\\). (3) Taking square roots in \\((-1)^2=1^2\\) gives \\(-1=1\\). (4) Therefore \\(1=-1\\). The first invalid step is line:",
- o:["3","1","2","4","there is no error"], a:0,
- s:"Lines 1 and 2 are true. At line 3 the principal square roots of both squares are 1. Since \\(\\sqrt{a^2}=|a|\\), this gives \\(1=1\\). We lost the sign when we squared. See the <a href='logic.html#proof-audit'>midpoint example in Proof B</a>."},
-{t:"logic", q:"The converse of \"if \\(n&gt;2\\) then \\(n^2&gt;4\\)\" is:",
- o:["If \\(n^2&gt;4\\) then \\(n&gt;2\\)","If \\(n\\le2\\) then \\(n^2\\le4\\)","If \\(n^2\\le4\\) then \\(n\\le2\\)","If \\(n&gt;2\\) then \\(n^2\\le4\\)","\\(n&gt;2\\) if and only if \\(n^2&gt;4\\)"], a:0,
- s:"The converse swaps the two sides: \\(Q\\Rightarrow P\\). (Here it is false: \\(n=-3\\).) Option B is the inverse, C the contrapositive (<a href='logic.html'>§L.3</a>)."},
-{t:"logic", q:"Consider: \"every multiple of 8 is a multiple of 4.\" Which number is a counterexample to its CONVERSE?",
- o:["12","16","8","24","2"], a:0,
- s:"The converse claims every multiple of 4 is a multiple of 8; \\(12\\) is a multiple of 4 but not of 8. (16, 8, 24 satisfy the converse; 2 isn't a multiple of 4, so it can't be a counterexample — a counterexample must satisfy the hypothesis.)"},
-{t:"logic", q:"\"\\(n\\) is even\" is a NECESSARY condition for which of the following?",
- o:["\\(n\\) is a multiple of 6","\\(n\\) is a multiple of 3","\\(n\\) is odd","\\(n\\) is prime","\\(n+1\\) is even"], a:0,
- s:"Necessary for \\(P\\) means \\(P\\Rightarrow n\\) even. Multiples of 6 are always even ✓; multiples of 3 needn't be (9), primes needn't be (3), and the others fail outright (<a href='logic.html'>§L.4</a>)."},
-{t:"logic", q:"The statement \"all of Anna's pens are blue\" is false. Which of the following MUST be true?",
- o:["At least one of Anna's pens is not blue","None of Anna's pens are blue","Anna has no blue pens","All of Anna's pens are red","Anna has at least one blue pen"], a:0,
- s:"The negation of \"all are blue\" is \"at least one is not blue\" — denial, not the complete opposite (<a href='logic.html'>§L.2</a> and the dictionary of statements)."},
-{t:"logic", q:"Consider the claim: \"if \\(n^2\\) is divisible by 4, then \\(n\\) is divisible by 4.\" Which \\(n\\) is a counterexample?",
- o:["2","4","8","16","3"], a:0,
- s:"\\(n=2\\): \\(n^2=4\\) satisfies the hypothesis, but 2 is not divisible by 4 — claim broken. The options 4, 8, 16 satisfy the conclusion, and 3 fails the hypothesis, so none of them qualifies (<a href='logic.html'>§L.6</a>)."},
-{t:"logic", q:"You know that \\(P\\Rightarrow Q\\) is true and that \\(Q\\) is false. What can you deduce?",
- o:["\\(P\\) is false","\\(P\\) is true","\\(Q\\Rightarrow P\\)","Nothing can be deduced","\\(P\\Leftrightarrow Q\\)"], a:0,
- s:"If \\(P\\) were true, \\(Q\\) would follow — contradiction. So \\(P\\) is false: the contrapositive in action (modus tollens, <a href='logic.html'>§L.3</a>)."}
-,
-// ---------------- ALGEBRA (11-15) ----------------
-{t:"algebra", q:"The sum of the roots of \\(2x^2-8x+3=0\\) is:",
- o:["4","\\(-4\\)","8","\\(\\tfrac32\\)","\\(-8\\)"], a:0,
- s:"Vieta with the leading coefficient: sum \\(=-\\frac{-8}{2}=4\\). Forgetting to divide by 2 gives the trap answer 8 (<a href='algebra.html'>Algebra §3.4</a>)."},
-{t:"algebra", q:"\\(\\dfrac1{\\sqrt5-2}\\) simplifies to:",
- o:["\\(\\sqrt5+2\\)","\\(\\sqrt5-2\\)","\\(\\tfrac{\\sqrt5+2}9\\)","\\(\\tfrac{\\sqrt5-2}3\\)","3"], a:0,
- s:"Multiply by the conjugate: \\(\\frac{\\sqrt5+2}{(\\sqrt5-2)(\\sqrt5+2)}=\\frac{\\sqrt5+2}{5-4}=\\sqrt5+2\\) — the same conjugate trick as for <a href='complex.html'>complex division</a>."},
-{t:"algebra", q:"The cubic \\(x^3-6x^2+11x-6\\) factorises as \\((x-1)(x-2)(x-3)\\). How many of its roots lie in the interval \\([1.5,\\,3.5]\\)?",
- o:["2","1","3","0","cannot be determined"], a:0,
- s:"The roots are 1, 2, 3; the interval contains 2 and 3."},
-{t:"algebra", q:"For the quadratic \\(x^2+(k-1)x+k^2=0\\), the two roots (possibly complex) have equal sum and product. The sum of all possible values of \\(k\\) is:",
- o:["\\(-1\\)","1","0","\\(\\sqrt5\\)","\\(-\\sqrt5\\)"], a:0,
- s:"By <a href='algebra.html'>Vieta’s formulae</a> the roots have sum \\(1-k\\) and product \\(k^2\\), even if they are complex. Equating gives \\(k^2+k-1=0\\). Its discriminant is 5, so both values of \\(k\\) are real. Apply Vieta again to this new quadratic to get their sum, \\(-1\\)."},
-{t:"algebra", q:"The solution set of \\(\\dfrac{x-1}{x+2}&gt;0\\) is:",
- o:["\\(x&lt;-2\\) or \\(x&gt;1\\)","\\(-2&lt;x&lt;1\\)","\\(x&gt;1\\)","\\(x&gt;-2\\)","\\(x&lt;-2\\)"], a:0,
- s:"Exclude \\(x=-2\\) first. If \\(x+2&gt;0\\), multiplying preserves the inequality and gives \\(x&gt;1\\). If \\(x+2&lt;0\\), it reverses the inequality and gives \\(x&lt;1\\), already true for all \\(x&lt;-2\\). Combine the cases to get \\(x&lt;-2\\) or \\(x&gt;1\\)."},
-// ---------------- GEOMETRY (11-15) ----------------
-{t:"geometry", q:"The shortest distance from the point \\((9,12)\\) to the circle \\(x^2+y^2=25\\) is:",
- o:["10","15","5","20","8"], a:0,
- s:"The point is \\(\\sqrt{81+144}=15\\) from the centre; subtract the radius: \\(15-5=10\\), measured along the line of centres (<a href='geometry.html'>Geometry §G.3</a>)."},
-{t:"geometry", q:"The triangle with vertices \\((0,0)\\), \\((6,0)\\) and \\((0,8)\\) has an inscribed circle of radius:",
- o:["2","3","4","1","5"], a:0,
- s:"Area 24, semi-perimeter \\(\\tfrac{6+8+10}2=12\\); the inradius is \\(\\frac{\\text{Area}}{s}=2\\). (For right triangles also \\(r=\\frac{a+b-c}2=\\frac{6+8-10}2=2\\) ✓.)"},
-{t:"geometry", q:"Given \\(\\sin\\theta=\\tfrac35\\) with \\(\\theta\\) obtuse, the value of \\(\\tan\\theta\\) is:",
- o:["\\(-\\tfrac34\\)","\\(\\tfrac34\\)","\\(-\\tfrac43\\)","\\(\\tfrac43\\)","\\(-\\tfrac35\\)"], a:0,
- s:"Obtuse \\(\\theta\\) has \\(\\cos\\theta&lt;0\\): \\(\\cos\\theta=-\\tfrac45\\) from \\(\\sin^2+\\cos^2=1\\), so \\(\\tan\\theta=\\tfrac{3/5}{-4/5}=-\\tfrac34\\) (<a href='geometry.html'>symmetries, §G.5</a>)."},
-{t:"geometry", q:"The circle through \\((0,0)\\), \\((4,0)\\) and \\((0,6)\\) has radius:",
- o:["\\(\\sqrt{13}\\)","13","5","\\(\\sqrt{26}\\)","6"], a:0,
- s:"Two chords from the right angle at the origin: the angle in a semicircle is \\(90^\\circ\\), so \\((4,0)\\)–\\((0,6)\\) is a diameter of length \\(\\sqrt{52}\\): radius \\(\\sqrt{13}\\). (Or fit \\(x^2+y^2+2gx+2fy=0\\): centre \\((2,3)\\).)"},
-{t:"geometry", q:"In a circle of radius 4, a chord subtends an angle of \\(90^\\circ\\) at the centre. The chord's length is:",
- o:["\\(4\\sqrt2\\)","8","4","\\(2\\sqrt2\\)","\\(8\\sqrt2\\)"], a:0,
- s:"Isosceles right triangle with legs 4: hypotenuse \\(4\\sqrt2\\). (Cosine rule confirms: \\(\\sqrt{16+16-0}\\).)"},
-// ---------------- SEQUENCES (11-15) ----------------
-{t:"sequences", q:"The sum to infinity of \\(9-6+4-\\tfrac83+\\dots\\) is:",
- o:["\\(\\tfrac{27}5\\)","5","3","\\(\\tfrac95\\)","15"], a:0,
- s:"Ratio \\(-\\tfrac23\\) (check: \\(9\\cdot(-\\tfrac23)=-6\\) ✓), and \\(|r|&lt;1\\): \\(S=\\frac9{1+\\frac23}=\\frac{27}5\\) (<a href='sequences.html'>Sequences §4.4</a>)."},
-{t:"sequences", q:"The sequence \\(2, 5, 10, 17, 26,\\dots\\) has \\(n\\)th term \\(n^2+1\\). Its 10th term is:",
- o:["101","100","99","82","121"], a:0,
- s:"\\(10^2+1=101\\). (Spotting the formula: the differences \\(3,5,7,9\\) are consecutive odds — the signature of \\(n^2\\).)"},
-{t:"sequences", q:"An arithmetic sequence has \\(a_1=100\\) and \\(d=-7\\). Its first negative term is:",
- o:["\\(-5\\)","\\(-2\\)","\\(-7\\)","\\(-12\\)","\\(-1\\)"], a:0,
- s:"\\(a_n=107-7n&lt;0\\) first at \\(n=16\\) (since \\(a_{15}=2&gt;0\\)): \\(a_{16}=107-112=-5\\)."},
-{t:"sequences", q:"\\(\\displaystyle\\sum_{k=11}^{20}k=\\)",
- o:["155","165","210","100","145"], a:0,
- s:"Arithmetic block: \\(\\frac{(11+20)\\cdot10}2=155\\). (Or \\(210-55\\), the difference of two triangle numbers.)"},
-{t:"sequences", q:"The sequence satisfies \\(u_{n+1}=u_n^2\\) with \\(u_1=2\\). The value of \\(u_4\\) is:",
- o:["256","16","65536","128","64"], a:0,
- s:"\\(2\\to4\\to16\\to256\\): each step squares, so \\(u_n=2^{2^{n-1}}\\) and \\(u_4=2^8\\). Growth like this is why the equation \\(u_{n+1}=u_n^2\\) has no place in a calculator-free exam beyond \\(n=4\\)…"},
-// ---------------- FUNCTIONS (11-15) ----------------
-{t:"functions", q:"If \\(f(x)=2x-3\\), then \\(f^{-1}(7)=\\)",
- o:["5","11","2","\\(\\tfrac72\\)","17"], a:0,
- s:"Solve \\(2x-3=7\\): \\(x=5\\). No need to construct \\(f^{-1}\\) in full — the inverse <em>asks which input gave this output</em>."},
-{t:"functions", q:"How many real solutions does \\(\\left|x^2-4\\right|=3\\) have?",
- o:["4","2","3","1","0"], a:0,
- s:"\\(x^2-4=\\pm3\\): \\(x^2=7\\) or \\(x^2=1\\) — four solutions \\(\\pm\\sqrt7,\\pm1\\). Sketching \\(|x^2-4|\\) against the line \\(y=3\\) shows the four crossings instantly (<a href='functions.html'>graphing templates</a>)."},
-{t:"functions", q:"\\(\\ln\\!\\left(e^3\\sqrt e\\right)=\\)",
- o:["\\(\\tfrac72\\)","3","4","\\(3e\\)","\\(e^{3.5}\\)"], a:0,
- s:"\\(e^3\\cdot e^{1/2}=e^{7/2}\\), so the log is \\(\\tfrac72\\) (<a href='functions.html'>laws of logarithms</a>)."},
-{t:"functions", q:"With \\(f(x)=x^2\\) and \\(g(x)=x+1\\), the expression \\(f(g(x))-g(f(x))\\) simplifies to:",
- o:["\\(2x\\)","0","\\(2x+2\\)","\\(x^2\\)","1"], a:0,
- s:"Work from the inside out. Squaring after adding 1 gives \\(f(g(x))=(x+1)^2\\). Adding 1 after squaring gives \\(g(f(x))=x^2+1\\). Subtracting leaves just the cross term \\(2x\\)."},
-{t:"functions", q:"The oblique asymptote of \\(f(x)=\\dfrac{x^2+1}{x}\\) is:",
- o:["\\(y=x\\)","\\(y=x+1\\)","\\(y=0\\)","\\(x=0\\)","\\(y=2x\\)"], a:0,
- s:"A line is an asymptote if the vertical gap tends to zero. Here \\(f(x)-x=1/x\\to0\\) at both ends, so the oblique asymptote is \\(y=x\\). The denominator also gives a vertical asymptote at \\(x=0\\)."},
-// ---------------- DIFFERENTIATION (11-15) ----------------
-{t:"differentiation", q:"The gradient of \\(y=\\sqrt x\\) at \\(x=4\\) is:",
- o:["\\(\\tfrac14\\)","\\(\\tfrac12\\)","2","4","\\(\\tfrac18\\)"], a:0,
- s:"\\(y'=\\frac1{2\\sqrt x}=\\frac14\\) at \\(x=4\\) — the power rule with \\(n=\\tfrac12\\)."},
-{t:"differentiation", q:"The point on \\(y=x^2\\) where the tangent is parallel to the line \\(y=4x+1\\) is:",
- o:["\\((2,4)\\)","\\((4,16)\\)","\\((2,2)\\)","\\((1,1)\\)","\\((4,8)\\)"], a:0,
- s:"Parallel means equal gradients: \\(2x=4\\), so \\(x=2\\), point \\((2,4)\\)."},
-{t:"differentiation", q:"The second derivative of \\(x^5\\) evaluated at \\(x=1\\) is:",
- o:["20","5","60","10","120"], a:0,
- s:"\\((x^5)''=20x^3\\), value 20."},
-{t:"differentiation", q:"The tangent to \\(y=\\dfrac1x\\) at \\((1,1)\\) cuts the axes in a triangle of area:",
- o:["2","1","4","\\(\\tfrac12\\)","\\(2\\sqrt2\\)"], a:0,
- s:"Slope \\(-1\\): tangent \\(y=2-x\\), intercepts \\((2,0)\\) and \\((0,2)\\): area \\(\\tfrac12\\cdot2\\cdot2=2\\). (Remarkably, the area is 2 at <em>every</em> point of \\(y=1/x\\) — prove it as an exercise via the <a href='functions.html'>tangent template</a>.)"},
-{t:"differentiation", q:"The minimum value of \\(f(x)=x^3-12x\\) on the interval \\([0,3]\\) is:",
- o:["\\(-16\\)","\\(-9\\)","0","\\(-12\\)","\\(-20\\)"], a:0,
- s:"\\(f'=3x^2-12=0\\) at \\(x=2\\) (inside the interval): \\(f(2)=-16\\); endpoints give \\(0\\) and \\(-9\\). On a closed interval, always compare stationary values <em>and</em> endpoints."},
-// ---------------- INTEGRATION (11-15) ----------------
-{t:"integration", q:"\\(\\displaystyle\\int_0^1e^{2x}\\,\\mathrm dx=\\)",
- o:["\\(\\tfrac{e^2-1}2\\)","\\(e^2-1\\)","\\(e^2\\)","\\(\\tfrac{e^2+1}2\\)","\\(2(e^2-1)\\)"], a:0,
- s:"Antiderivative \\(\\tfrac12e^{2x}\\) (the chain rule in reverse): \\(\\tfrac12(e^2-1)\\). Forgetting the \\(\\tfrac12\\) gives the trap (<a href='integration.html'>Integration</a>)."},
-{t:"integration", q:"\\(\\displaystyle\\int_0^3(x+1)(x-3)\\,\\mathrm dx=\\)",
- o:["\\(-9\\)","9","0","\\(-6\\)","3"], a:0,
- s:"Expand: \\(x^2-2x-3\\); \\(\\left[\\tfrac{x^3}3-x^2-3x\\right]_0^3=9-9-9=-9\\). Negative, as it must be: the curve sits below the axis on \\((0,3)\\) — signed area (<a href='integration.html'>§7.6</a>)."},
-{t:"integration", q:"\\(F'(x)=f(x)\\), \\(\\displaystyle\\int_2^5f(x)\\,\\mathrm dx=7\\) and \\(F(2)=3\\). Then \\(F(5)=\\)",
- o:["10","7","4","21","3"], a:0,
- s:"The Fundamental Theorem: \\(F(5)-F(2)=7\\), so \\(F(5)=10\\) (<a href='integration.html'>§7.5</a>)."},
-{t:"integration", q:"The total area enclosed between \\(y=\\sin x\\) and the \\(x\\)-axis over \\([0,2\\pi]\\) is:",
- o:["4","0","2","\\(2\\pi\\)","8"], a:0,
- s:"Each arch has area 2; total 4. The <em>integral</em> over \\([0,2\\pi]\\) is 0 — the distinction between signed and total area is the whole question (<a href='integration.html'>§7.6</a>)."},
-{t:"integration", q:"\\(\\displaystyle\\int_0^2|x-1|\\,\\mathrm dx=\\)",
- o:["1","0","2","\\(\\tfrac12\\)","\\(\\tfrac32\\)"], a:0,
- s:"The sign of \\(x-1\\) changes at 1. On the left \\(|x-1|=1-x\\), and on the right \\(|x-1|=x-1\\). Each half gives a triangle of area \\(1/2\\), so the total is 1. Compare <a href='functions.html#abstract-functions'>Warm-up 1</a>, where the sign stays fixed."},
-// ---------------- COUNTING (11-15) ----------------
-{t:"counting", q:"\\(\\dbinom{10}2=\\)",
- o:["45","90","100","20","55"], a:0,
- s:"\\(\\frac{10\\cdot9}2=45\\) — order doesn't matter, so divide the \\(90\\) ordered pairs by 2 (<a href='counting.html'>§C.1</a>)."},
-{t:"counting", q:"The coefficient of \\(x^5\\) in \\((1+x)^8\\) is:",
- o:["56","70","28","36","8"], a:0,
- s:"\\(\\binom85=\\binom83=56\\)."},
-{t:"counting", q:"Two fair dice are rolled. The probability that the sum is 8 is:",
- o:["\\(\\tfrac5{36}\\)","\\(\\tfrac16\\)","\\(\\tfrac19\\)","\\(\\tfrac7{36}\\)","\\(\\tfrac1{12}\\)"], a:0,
- s:"Ordered pairs summing to 8: \\((2,6),(3,5),(4,4),(5,3),(6,2)\\) — five of 36. Unlike 7, the sum 8 has an odd count because \\((4,4)\\) pairs with itself."},
-{t:"counting", q:"A decagon (10 vertices) has how many diagonals?",
- o:["35","45","40","25","30"], a:0,
- s:"\\(\\binom{10}2\\) segments minus the 10 sides: \\(45-10=35\\)."},
-{t:"counting", q:"The coefficient of \\(x^6\\) in \\(\\left(2+x^2\\right)^6\\) is:",
- o:["160","80","20","320","60"], a:0,
- s:"General term \\(\\binom6k2^{6-k}x^{2k}\\); \\(x^6\\) needs \\(k=3\\): \\(\\binom63\\cdot2^3=20\\cdot8=160\\) (<a href='counting.html'>§C.2</a>)."},
-// ---------------- LOGIC (11-15) ----------------
-{t:"logic", q:"The negation of \"\\(x&gt;0\\) and \\(y&gt;0\\)\" is:",
- o:["\\(x\\le0\\) or \\(y\\le0\\)","\\(x\\le0\\) and \\(y\\le0\\)","\\(x&lt;0\\) or \\(y&lt;0\\)","\\(x&lt;0\\) and \\(y&lt;0\\)","\\(x\\le0\\)"], a:0,
- s:"De Morgan: negating an \"and\" gives an \"or\" of the negations, and the negation of \\(&gt;\\) is \\(\\le\\) — both halves of the trap in one question (<a href='logic.html'>§L.2</a>)."},
-{t:"logic", q:"Consider the claim: \"\\(n^2&gt;n\\) for every integer \\(n\\).\" Which of the following is a counterexample?",
- o:["\\(n=1\\)","\\(n=2\\)","\\(n=-1\\)","\\(n=3\\)","\\(n=-2\\)"], a:0,
- s:"\\(n=1\\): \\(1&gt;1\\) is false — counterexample. For the negatives, \\(n^2&gt;n\\) actually holds (\\(1&gt;-1\\), \\(4&gt;-2\\)): squaring helps negatives, a useful reflex to build."},
-{t:"logic", q:"\"\\(P\\) is sufficient for \\(Q\\)\" is logically equivalent to:",
- o:["not \\(Q\\) implies not \\(P\\)","\\(Q\\) implies \\(P\\)","not \\(P\\) implies not \\(Q\\)","\\(P\\) is necessary for \\(Q\\)","\\(Q\\) is sufficient for \\(P\\)"], a:0,
- s:"Sufficient means \\(P\\Rightarrow Q\\), whose contrapositive is \\(\\lnot Q\\Rightarrow\\lnot P\\) — the only equivalent option; the others are the converse in various costumes (<a href='logic.html'>dictionary of statements</a>)."},
-{t:"logic", q:"Which statement is logically equivalent to \"every prime greater than 2 is odd\"?",
- o:["No prime greater than 2 is even","Every odd number greater than 2 is prime","Some prime greater than 2 is odd","Every prime is odd","If \\(n\\) is odd then \\(n\\) is a prime greater than 2"], a:0,
- s:"\"All are odd\" = \"none are even\": a universal statement equals the non-existence of a counterexample (<a href='logic.html'>§L.2</a>). Options B and E are converses; D changes the domain (2 itself is an even prime)."},
-{t:"logic", q:"It is known that \"if a quadrilateral is a rhombus, its diagonals are perpendicular\" (true). A quadrilateral \\(Q\\) has perpendicular diagonals. The conclusion \"\\(Q\\) is a rhombus\" is:",
- o:["invalid — it affirms the consequent","valid — by the converse","valid — by the contrapositive","valid — the statement is an \"if and only if\"","invalid — the original statement is false"], a:0,
- s:"From \\(P\\Rightarrow Q\\) and \\(Q\\), nothing follows about \\(P\\): a kite has perpendicular diagonals without being a rhombus. Affirming the consequent — rogue #4 (<a href='logic.html'>§L.7</a>)."}
-];
-
-BANK = BANK.concat(abstractFunctions);
+var BANK = practiceBank;
 var SESSION_LENGTH = 10;
 var qArea = document.getElementById('qArea');
 var progressText = document.getElementById('progressText');
@@ -417,15 +46,15 @@ var session = null;       // {queue:[ids], i, right, topic}
 function mathify(el){ if (window.renderMathInElement) renderMathInElement(el, {delimiters:[{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}], throwOnError:false}); }
 function shuffle(arr){ for (var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
 function topicName(t){
-  return {all:'All topics', algebra:'Algebra', geometry:'Geometry & Trig', sequences:'Sequences', functions:'Functions & Logs',
-          abstract1:'Abstract functions · Set 1', abstract2:'Abstract functions · Set 2',
+  return {all:'All topics', targeted:'Targeted practice', challenge:'Challenge', algebra:'Algebra', geometry:'Geometry & Trig', sequences:'Sequences', functions:'Functions & Logs',
+          abstract:'Abstract functions', abstract1:'Abstract functions · Set 1', abstract2:'Abstract functions · Set 2',
           differentiation:'Differentiation', integration:'Integration', counting:'Counting & Probability', logic:'Logic · Paper 2'}[t] || t;
 }
 function poolFor(topic){
-  var p=[]; for (var i=0;i<BANK.length;i++) if (topic==='all' || BANK[i].t===topic) p.push(i); return p;
+  var p=[]; for (var i=0;i<BANK.length;i++) if (topic==='all' || BANK[i].t===topic || BANK[i].set===topic) p.push(i); return p;
 }
 
-function isWorksheet(topic){ return topic==='abstract1' || topic==='abstract2'; }
+function isWorksheet(topic){ return ['abstract1','abstract2','targeted','challenge'].includes(topic); }
 function sessionQueue(topic){
   var pool = poolFor(topic);
   if (isWorksheet(topic)) return pool;
@@ -462,7 +91,7 @@ function renderQuestion(){
   var html = '<div class="q arena-q"><div class="qhead"><span class="qn">Question ' + (session.i+1) + '</span><span class="pill tmua">' + topicName(item.t) + '</span></div>'
            + '<p>' + item.q + '</p><div class="opts">';
   for (var i=0;i<item.o.length;i++){
-    html += '<button class="opt" data-i="' + i + '"><span class="ol">' + labels[i] + '</span> ' + item.o[i] + '</button>';
+    html += '<button class="opt" data-i="' + i + '"><span class="ol">' + labels[i] + '</span> <span>' + item.o[i] + '</span></button>';
   }
   html += '</div><div class="feedback" id="feedback"></div></div>';
   qArea.innerHTML = html;
@@ -502,16 +131,16 @@ function renderSummary(){
   var n = session.queue.length, r = session.right;
   var pct = Math.round(100*r/n);
   var msg;
-  if (isWorksheet(session.topic)) msg = 'Review the <a href="functions.html#' + session.topic + '">questions and worked solutions</a> in worksheet order.';
+  if (session.topic==='abstract1' || session.topic==='abstract2') msg = 'Review the <a href="functions.html#' + session.topic + '">questions and worked solutions</a> in worksheet order.';
   else if (pct === 100) msg = 'Full marks. Time to raise the difficulty — head for the STEP-style problems on the topic pages.';
   else if (pct >= 70) msg = 'Strong. Reread the solutions for the ones you dropped, then run another session.';
-  else if (pct >= 40) msg = 'A solid base. For each miss, follow the solution\u2019s link back to the topic page before your next session.';
+  else if (pct >= 40) msg = 'A solid base. Try each question you missed again, then check the working.';
   else msg = 'Treat this as a diagnosis, not a verdict: pick your weakest topic above and work through its theory page first \u2014 then come back.';
   progressText.textContent = 'Session complete  ·  Final score: ' + r + ' / ' + n;
   qArea.innerHTML = '<div class="q arena-q summary"><div class="qhead"><span class="qn">Session complete</span><span class="pill tmua">' + topicName(session.topic) + '</span></div>'
     + '<p class="bigscore">' + r + ' / ' + n + '</p>'
     + '<p>' + msg + '</p>'
-    + '<button class="btn primary next" id="againBtn">New session (same topic)</button>'
+    + '<button class="btn primary next" id="againBtn">' + (isWorksheet(session.topic) ? 'Try the set again' : 'New session (same topic)') + '</button>'
     + '<p class="smallnote">Or pick a different topic above.</p></div>';
   document.getElementById('againBtn').addEventListener('click', function(){ startSession(session.topic); });
   updateSeenText();
@@ -527,7 +156,7 @@ topicWrap.addEventListener('click', function(e){
 
 function begin(){
   var set = new URLSearchParams(location.search).get('set');
-  if (isWorksheet(set)) topicWrap.querySelector('[data-topic="' + set + '"]').click();
+  if (set==='abstract' || isWorksheet(set)) topicWrap.querySelector('[data-topic="' + set + '"]').click();
   else startSession('all');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin);
