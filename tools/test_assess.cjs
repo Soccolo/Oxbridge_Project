@@ -28,16 +28,15 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
     assert.equal(new Set(saved.flatMap(t => t.qs.map(q => q.src))).size, 40);
 
     // Check repeated draws against the original banks, including tutor keys and topic tags.
-    await tutor.evaluate(() => {
+    const mixes = await tutor.evaluate(() => {
       const byId = new Map([...TMUA_DB.questions, ...MAT_DB.questions].map(q => [q.id, q]));
-      const draws = new Set();
+      const counts = {1: [], 2: []};
       for (let run = 0; run < 100; run++) {
         const used = new Set(), ids = new Set();
         for (const paper of [1, 2]) {
           const t = tmuaMock(TMUA_DB, paper, MAT_DB, practiceBank, used);
-          draws.add(t.qs.map(q => q.src).join(','));
           if (t.qs.length !== 20 || t.mins !== 75 || total(t) !== 20) throw Error(t.title);
-          let tmua = 0, mat = 0, logic = 0;
+          let tmua = 0, mat = 0, arena = 0, logic = 0, arenaLogic = 0;
           for (const [i, q] of t.qs.entries()) {
             if (ids.has(q.src) || q.type !== 'mcq' || q.marks !== 1 || !q.options[q.answer]) throw Error(q.src);
             ids.add(q.src);
@@ -50,16 +49,26 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
               mat++;
               if (ref.kind !== 'mc' || ref.code !== 'Q1'+letter(i>>1) || q.options[q.answer] !== '('+matAnswer(ref)+')') throw Error(q.src);
             } else {
+              arena++;
               const item = practiceBank[Number(q.src.split(' · ')[1])-1];
               if (q.answer !== item.a || !q.model || !q.text || /<br>|&[lg]t;|<strong>/.test(q.text)) throw Error(q.src);
-              if (item.t === 'logic' || item.set === 'challenge') logic++;
+              if (item.t === 'logic' || item.set === 'challenge') arenaLogic++;
             }
           }
-          if (tmua !== 10 || mat !== 5 || (paper === 1 ? logic !== 0 : logic < 2)) throw Error(t.title);
+          if (paper === 1 ? logic + arenaLogic !== 0 : arenaLogic < 2) throw Error(t.title);
+          counts[paper].push({tmua, mat, arena});
         }
       }
-      if (draws.size < 3) throw Error('Mocks do not vary');
+      return counts;
     });
+    for (const [paper, draws] of Object.entries(mixes)) {
+      for (const source of ['tmua', 'mat', 'arena']) {
+        const counts = draws.map(d => d[source]);
+        assert(Math.min(...counts) >= 1, 'Missing ' + source + ' on Paper ' + paper);
+        assert(new Set(counts).size > 1, 'Fixed ' + source + ' count on Paper ' + paper);
+      }
+      console.log('Paper', paper, 'distinct source mixes:', new Set(draws.map(d => JSON.stringify(d))).size);
+    }
 
     await tutor.reload();
     await button(tutor, 'Student link').nth(1).click();
@@ -73,7 +82,8 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
     await student.locator('#app input').fill('Test Student');
     await button(student, 'Start').click();
     assert.equal(await student.locator('fieldset').count(), 20);
-    assert.equal(await student.locator('.qimg').count(), 15);
+    const images = saved[1].qs.filter(q => q.img).length;
+    assert.equal(await student.locator('.qimg').count(), images);
     await student.evaluate(() => Promise.all(Array.from(document.querySelectorAll('.qimg'), img => {
       img.loading = 'eager';
       return img.decode();
@@ -92,7 +102,7 @@ const site = process.env.SITE_URL || 'http://127.0.0.1:8765';
     await tutor.locator('textarea').fill(code);
     await button(tutor, 'Open').click();
     await tutor.getByText('Score: 20 / 20 (100%)', {exact: true}).waitFor();
-    assert.equal(await tutor.getByText('Worked solution', {exact: true}).count(), 5);
+    assert.equal(await tutor.getByText('Worked solution', {exact: true}).count(), saved[1].qs.length - images);
     assert.equal(await tutor.locator('.katex-error').count(), 0);
     await button(tutor, 'Dashboard').click();
     for (const [name, n] of [['Paper 1 only', 20], ['Paper 2 only', 20], ['MAT mock', 14]]) {

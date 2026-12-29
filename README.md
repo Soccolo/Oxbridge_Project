@@ -171,10 +171,11 @@ with `t: "logic"` to keep them out of Paper 1.
 On `assess.html`, tutors can write a test or generate random mocks.
 
 - **TMUA** — Generate Paper 1, Paper 2 or both. Each paper has 20 questions
-  worth one mark each and lasts 75 minutes. Each consecutive pair of slots keeps
-  one TMUA question at its original number from the corresponding paper.
-  The other slots take five MAT multiple-choice parts at matching positions
-  (a for 1–2 through j for 19–20) and five Practice Arena questions.
+  worth one mark each and lasts 75 minutes. Each paper uses all three sources.
+  The generator reserves the required questions, picks a source with equal
+  probability for each remaining slot, then randomises their order. TMUA
+  questions keep their original number from the corresponding paper. MAT
+  multiple-choice parts match the position (a for 1–2 through j for 19–20).
   Generating both at once prevents repeats across the 40 questions.
   Only Paper 2 draws from logic and proof, including two guaranteed Arena
   logic questions. The filter also covers MAT reasoning questions filed under

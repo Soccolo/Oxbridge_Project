@@ -161,8 +161,10 @@ function arenaMcq(q, bank) {
 function tmuaMock(db, paper, mat, arena, used = new Set(), number = 1) {
   const tmua = db.questions.filter(q => q.kind === 'mc' && q.paper.endsWith('-p' + paper) && /^[A-H]$/.test(q.answer));
   const parts = mat.questions.filter(usableMat);
-  const slots = ['mat', 'mat', 'mat', 'mat', 'mat', 'arena', 'arena', 'arena',
-    ...(paper === 2 ? ['logic', 'logic'] : ['arena', 'arena'])];
+  // Cover all three sources and guarantee two Arena logic questions on Paper 2.
+  const sources = ['tmua', 'mat', 'arena'];
+  const slots = paper === 2 ? ['tmua', 'mat', 'logic', 'logic'] : [...sources];
+  while (slots.length < 20) slots.push(pick(sources));
   const qs = [];
   function draw(pool, matches) {
     const q = pick(pool.filter(q => matches(q) && (paper === 2 || !isLogic(q)) && !used.has(q)));
@@ -170,16 +172,12 @@ function tmuaMock(db, paper, mat, arena, used = new Set(), number = 1) {
     used.add(q);
     return q;
   }
-  // Each pair keeps a TMUA question in its original position. MAT (a) maps to Q1–2, etc.
-  for (let i = 0; i < 10; i++) {
+  // Randomise source order while keeping archive questions near their original difficulty.
+  for (let i = 0; i < 20; i++) {
     const [source] = slots.splice(Math.floor(Math.random() * slots.length), 1);
-    const first = Math.random() < .5;
-    const past = tmuaMcq(draw(tmua, q => q.number === 2*i + (first ? 1 : 2)));
-    const other = source === 'mat'
-      ? matMcq(draw(parts, q => q.code === 'Q1' + letter(i)), 1, mat)
-      : arenaMcq(draw(arena, q => isLogic(q) === (source === 'logic')), arena);
-    if (first) qs.push(past, other);
-    else qs.push(other, past);
+    if (source === 'tmua') qs.push(tmuaMcq(draw(tmua, q => q.number === i + 1)));
+    else if (source === 'mat') qs.push(matMcq(draw(parts, q => q.code === 'Q1' + letter(i >> 1)), 1, mat));
+    else qs.push(arenaMcq(draw(arena, q => source !== 'logic' || isLogic(q)), arena));
   }
   return { title: `TMUA mock ${number} · Paper ${paper}`, mins: 75, qs };
 }
@@ -233,9 +231,10 @@ function dashboard() {
   page('Assess & Mock Papers',
     h('div', { className: 'box def' },
       h('span', { className: 'bt', textContent: 'Random TMUA mocks · 75 minutes per paper' }),
-      h('p', {}, 'Each paper has 20 questions. You’ll get 10 from the ', h('a', { href: 'tmua-database.html', textContent: 'TMUA' }),
-        ' archive, 5 multiple-choice questions from ', h('a', { href: 'mat-database.html', textContent: 'MAT' }),
-        ' and 5 from the ', h('a', { href: 'practice.html', textContent: 'Practice Arena' }), '.'),
+      h('p', {}, 'Each paper has 20 questions drawn from ', h('a', { href: 'tmua-database.html', textContent: 'TMUA' }),
+        ' past papers, ', h('a', { href: 'mat-database.html', textContent: 'MAT' }),
+        ' multiple-choice questions and the ', h('a', { href: 'practice.html', textContent: 'Practice Arena' }),
+        '. The number from each source and their order are randomised for each paper.'),
       h('p', {}, 'Only ', h('strong', { textContent: 'Paper 2' }), ' includes mathematical logic and proof. Generate both together to avoid repeats between papers.'),
       h('div', {}, btn('Generate both papers', () => newMock('both'), true),
         btn('Paper 1 only', () => newMock(1)), btn('Paper 2 only', () => newMock(2)))),
