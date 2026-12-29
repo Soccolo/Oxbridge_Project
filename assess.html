@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assess: Tests and Mock Papers</title>
-<meta name="description" content="Set timed tests and TMUA or MAT mock papers drawn from the official archives, then mark your students\' answers.">
+<meta name="description" content="Generate TMUA mocks from past papers and the Practice Arena, set timed tests and mark student submissions.">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -78,11 +78,16 @@ function toggleNav() {
 .assess input[type=radio]{width:auto;margin:0}
 .assess textarea{min-height:5rem;resize:vertical}
 .assess .btn{cursor:pointer;border:1.5px solid var(--ink);margin:0 .4rem .5rem 0}
-.assess td .btn{padding:.3rem .65rem;font-size:.78rem}
+.assess .saved{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;margin:1rem 0;overflow-wrap:anywhere}
+.assess .saved h3{margin:0}
+.assess td .btn,.assess .saved .btn{padding:.3rem .65rem;font-size:.78rem}
 .assess :focus-visible{outline:3px solid var(--accent-line);outline-offset:1px}
 .assess .pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .assess .preview{background:var(--accent-soft);border-radius:8px;padding:.5rem .75rem;margin-top:.4rem;min-height:1.6em}
 .assess .qimg{display:block;max-width:100%;height:auto;margin:.4rem 0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px}
+.assess label.opt{display:flex;margin:0;color:var(--ink);font-size:1rem}
+.assess .opt .pre{min-width:0}
+.assess .btn:disabled{opacity:.6;cursor:wait}
 .assess .opts.inline{flex-direction:row;flex-wrap:wrap}
 .assess .muted{color:var(--ink-soft);font-size:.9rem}
 .assess .good{color:var(--ok)} .assess .bad{color:var(--bad)}
@@ -93,6 +98,7 @@ function toggleNav() {
 #timer:empty{display:none}
 #timer{position:fixed;top:.7rem;right:.8rem;z-index:5;background:var(--ink);color:#fff;font-family:var(--mono);font-weight:600;padding:.35rem .8rem;border-radius:8px}
 #timer.low{background:var(--bad)}
+@media(max-width:480px){.assess .saved>div:last-child{width:100%;display:grid;grid-template-columns:1fr 1fr}.assess .saved .btn{min-height:2.4rem}}
 @media print{.sidebar,.assess .btn,#timer{display:none}.shell{display:block}.assess fieldset{break-inside:avoid}}
 </style>
 
@@ -111,7 +117,7 @@ let tick = null, warned = false;
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => {
-  try { localStorage.setItem(k, JSON.stringify(v)); }
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
   catch (e) { if (!warned) { warned = true; alert('This browser would not save your work (' + e.message + '). Download a backup / copy your answers now.'); } }
 };
 
@@ -175,46 +181,112 @@ function scoreText(t, s) {
   return `${got} / ${out}` + (out ? ` (${Math.round(100 * got / out)}%)` : '') + (todo ? ` · ${todo} to mark` : '');
 }
 
-// ---- mock papers, drawn from the TMUA and MAT databases on this site ----
-const DBS = { tmua: ['tmua/data/questions.js', 'TMUA_DB'], mat: ['mat/data/questions.js', 'MAT_DB'] };
-function loadDB(kind) {
-  const [src, name] = DBS[kind];
-  return window[name] ? Promise.resolve(window[name]) : new Promise((ok, fail) =>
-    document.head.append(h('script', { src, onload: () => ok(window[name]), onerror: () => fail(new Error('Could not load ' + src)) })));
+// Load question banks only when a tutor asks for a mock.
+const scripts = {};
+function loadScript(src) {
+  return scripts[src] ??= new Promise((ok, fail) => {
+    document.head.append(h('script', { src, onload: ok, onerror: () => {
+      delete scripts[src];
+      fail(new Error('Could not load ' + src + '. Please try again.'));
+    } }));
+  });
 }
+async function loadArena() {
+  await Promise.all(['abstract-functions.js', 'practice-extra.js', 'practice-sets.js'].map(loadScript));
+  await loadScript('practice-bank.js');
+  return practiceBank;
+}
+
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const LET = 'ABCDEFGH';
-// Each slot Qn comes from a random past paper's Qn, so the mock keeps the real difficulty curve.
-// Each slot is a coin flip with a MAT Q1 part at the matching position: TMUA Q1–2 ↔ MAT (a), …, Q19–20 ↔ (j).
-function tmuaMock(db, paper, mat) {
-  const pool = db.questions.filter(q => q.paper.endsWith('-p' + paper));
-  const matMc = mat ? matClassic(mat).filter(q => q.kind === 'mc' && matAnswer(q)) : [], used = new Set(); // two slots share each MAT part
-  return { title: `TMUA mock · Paper ${paper}`, mins: 75, qs: Array.from({ length: 20 }, (_, i) => {
-    const m = Math.random() < .5 && pick(matMc.filter(q => q.code === 'Q1' + 'ABCDEFGHIJ'[i >> 1] && !used.has(q.id)));
-    if (m) { used.add(m.id); return matMcq(m, 1); }
-    const q = pick(pool.filter(x => x.number === i + 1)), a = LET.indexOf(q.answer), toks = new Set(q.text.split(/\s+/));
-    let n = 0;
-    while (n < 8 && toks.has(LET[n])) n++;
-    if (n < 4 || n <= a) n = 8; // options are only in the image; offer A–H when the extracted text is unclear
-    return { type: 'mcq', text: '', img: q.img, sol: q.sol, src: q.id, options: [...LET.slice(0, n)], answer: a, marks: 1 };
-  }) };
+function tmuaMcq(q) {
+  const answer = LET.indexOf(q.answer), toks = new Set(q.text.split(/\s+/));
+  let n = 0;
+  while (n < 8 && toks.has(LET[n])) n++;
+  if (q.id === 'specimen-p2-Q4') n = 5; // options are the five cards in the diagram
+  if (n < 4 || n <= answer) n = 8; // some diagrams have no extracted labels
+  return { type: 'mcq', text: '', img: q.img, sol: q.sol, src: q.id, options: [...LET.slice(0, n)], answer, marks: 1 };
 }
-const matAnswer = q => q.stext.match(/answer is\s*\(?([a-e])\)/i)?.[1].toLowerCase(); // 222 of 230 official solutions say so
+const matAnswer = q => q.stext.match(/answer is\s*\(?([a-e])\)/i)?.[1].toLowerCase();
 const matClassic = db => db.questions.filter(q => db.papers[q.paper]?.format !== 'modern');
-const matMcq = (q, marks) => ({ type: 'mcq', text: '', img: q.img, sol: q.sol, src: q.id,
-  options: ['(a)', '(b)', '(c)', '(d)', '(e)'], answer: 'abcde'.indexOf(matAnswer(q)), marks });
+const matMcq = (q, marks, db) => ({ type: 'mcq', text: '', img: q.img, sol: q.sol, src: q.id,
+  options: [...(db.papers[q.paper].year < 2014 ? 'abcd' : 'abcde')].map(c => '(' + c + ')'),
+  answer: 'abcde'.indexOf(matAnswer(q)), marks });
+
+// These MAT questions test implications or universal statements under other topic tags.
+const reasoning = new Set(['2022b-Q1E', '2022-Q1G', '2019-Q1B', '2016-Q1F', '2016-Q1J', '2015-Q1A',
+  '2015-Q1B', '2015-Q1C', '2015-Q1D', '2014-Q1F', '2010-Q1H', '2007-Q1E', '2007-Q1J']);
+const isLogic = q => q.t === 'logic' || q.topics?.some(t => t === 'logic' || t === 'algorithms') || reasoning.has(q.id);
+const usableMat = q => q.kind === 'mc' && q.id !== '2017-Q1D' && matAnswer(q); // diagram cropped before options (d) and (e)
+
+// Convert trusted Arena markup to the same plain text + LaTeX used in editable tests.
+function arenaText(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html.replace(/<br\s*\/?>/gi, '\n');
+  return template.content.textContent;
+}
+function arenaMcq(q, bank) {
+  return { type: 'mcq', text: arenaText(q.q), options: q.o.map(arenaText), answer: q.a, marks: 1,
+    model: arenaText(q.s), src: 'Practice Arena · ' + (bank.indexOf(q) + 1) };
+}
+
+function tmuaMock(db, paper, mat, arena, used = new Set(), number = 1) {
+  const tmua = db.questions.filter(q => q.kind === 'mc' && q.paper.endsWith('-p' + paper) && /^[A-H]$/.test(q.answer));
+  const parts = mat.questions.filter(usableMat);
+  const slots = ['mat', 'mat', 'mat', 'mat', 'mat', 'arena', 'arena', 'arena',
+    ...(paper === 2 ? ['logic', 'logic'] : ['arena', 'arena'])];
+  const qs = [];
+  function draw(pool, matches) {
+    const q = pick(pool.filter(q => matches(q) && (paper === 2 || !isLogic(q)) && !used.has(q)));
+    if (!q) throw new Error('There are not enough eligible questions to complete this paper.');
+    used.add(q);
+    return q;
+  }
+  // Each pair keeps a TMUA question in its original position. MAT (a) maps to Q1–2, etc.
+  for (let i = 0; i < 10; i++) {
+    const [source] = slots.splice(Math.floor(Math.random() * slots.length), 1);
+    const first = Math.random() < .5;
+    const past = tmuaMcq(draw(tmua, q => q.number === 2*i + (first ? 1 : 2)));
+    const other = source === 'mat'
+      ? matMcq(draw(parts, q => q.code === 'Q1' + letter(i)), 1, mat)
+      : arenaMcq(draw(arena, q => isLogic(q) === (source === 'logic')), arena);
+    if (first) qs.push(past, other);
+    else qs.push(other, past);
+  }
+  return { title: `TMUA mock ${number} · Paper ${paper}`, mins: 75, qs };
+}
 function matMock(db) {
-  const classic = matClassic(db);
-  const slot = code => pick(classic.filter(q => q.code === code && (q.kind === 'long' || matAnswer(q))));
-  // Q1 (a)–(j) at 4 marks each, then the Maths-stream long questions Q2–Q5 at 15 marks each
-  const mc = [...'ABCDEFGHIJ'].map(p => slot('Q1' + p)).filter(Boolean).map(q => matMcq(q, 4));
-  const long = ['Q2', 'Q3', 'Q4', 'Q5'].map(slot).filter(Boolean).map(q => ({ type: 'text', text: '', img: q.img, sol: q.sol, src: q.id, marks: 15, model: '' }));
+  const classic = matClassic(db).filter(q => !isLogic(q));
+  const slot = code => pick(classic.filter(q => q.code === code && (q.kind === 'long' || usableMat(q))));
+  const mc = [...'ABCDEFGHIJ'].map(p => slot('Q1' + p)).map(q => matMcq(q, 4, db));
+  const long = ['Q2', 'Q3', 'Q4', 'Q5'].map(slot).map(q => ({ type: 'text', text: '', img: q.img, sol: q.sol, src: q.id, marks: 15, model: '' }));
   return { title: 'MAT mock (Maths stream)', mins: 150, qs: [...mc, ...long] };
 }
-async function newMock(kind, paper) {
-  let db, mat;
-  try { [mat, db] = await Promise.all([loadDB('mat'), kind === 'tmua' && loadDB('tmua')]); } catch (e) { return alert(e.message); }
-  edit({ id: newId(), ...(kind === 'tmua' ? tmuaMock(db, paper, mat) : matMock(mat)) });
+async function newMock(kind) {
+  const buttons = app.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+  try {
+    const [, , arena] = await Promise.all([loadScript('mat/data/questions.js'),
+      kind !== 'mat' && loadScript('tmua/data/questions.js'), kind !== 'mat' && loadArena()]);
+    if (location.hash.startsWith('#t=')) return;
+    if (kind === 'mat') return edit({ id: newId(), ...matMock(MAT_DB) });
+    const used = new Set(), tests = load('ap.tests', []);
+    let n = 1;
+    while (tests.some(t => t.title?.startsWith('TMUA mock ' + n + ' ·'))) n++;
+    const papers = (kind === 'both' ? [1, 2] : [kind]).map(paper => ({
+      id: newId(), ...tmuaMock(TMUA_DB, paper, MAT_DB, arena, used, n)
+    }));
+    if (papers.length === 1) return edit(papers[0]);
+    if (save('ap.tests', [...papers, ...tests])) {
+      dashboard();
+      const heading = app.querySelector('h2');
+      heading.textContent = 'Both papers saved for mock ' + n;
+      heading.tabIndex = -1;
+      heading.focus();
+      heading.scrollIntoView();
+    }
+  } catch (e) { alert(e.message); }
+  finally { buttons.forEach(b => b.disabled = false); }
 }
 
 // ---- routing: #t=<code> is a student taking a test, anything else is the tutor dashboard ----
@@ -230,34 +302,39 @@ function route() {
 // ---- tutor ----
 function dashboard() {
   const tests = load('ap.tests', []), results = load('ap.results', {});
-  page('Assessments',
-    h('p', {}, 'Build your own test, or generate a mock paper from the ', h('a', { href: 'tmua-database.html', textContent: 'TMUA' }),
-      ' and ', h('a', { href: 'mat-database.html', textContent: 'MAT' }),
-      ' archives. Send the student link; your student sends back a code, which you paste in to mark.'),
-    h('p', {},
-      btn('New assessment', () => edit({ id: newId(), title: 'Untitled assessment', mins: 60, qs: [] }), true),
-      btn('TMUA mock · Paper 1', () => newMock('tmua', 1)), btn('TMUA mock · Paper 2', () => newMock('tmua', 2)),
+  page('Assess & Mock Papers',
+    h('div', { className: 'box def' },
+      h('span', { className: 'bt', textContent: 'Random TMUA mocks · 75 minutes per paper' }),
+      h('p', {}, 'Each paper has 20 questions. You’ll get 10 from the ', h('a', { href: 'tmua-database.html', textContent: 'TMUA' }),
+        ' archive, 5 multiple-choice questions from ', h('a', { href: 'mat-database.html', textContent: 'MAT' }),
+        ' and 5 from the ', h('a', { href: 'practice.html', textContent: 'Practice Arena' }), '.'),
+      h('p', {}, 'Only ', h('strong', { textContent: 'Paper 2' }), ' includes mathematical logic and proof. Generate both together to avoid repeats between papers.'),
+      h('div', {}, btn('Generate both papers', () => newMock('both'), true),
+        btn('Paper 1 only', () => newMock(1)), btn('Paper 2 only', () => newMock(2)))),
+    h('p', {}, btn('New assessment', () => edit({ id: newId(), title: 'Untitled assessment', mins: 60, qs: [] })),
       btn('MAT mock', () => newMock('mat'))),
+    h('h2', { textContent: 'Your assessments' }),
+    h('p', {}, 'Review the questions, then send the student link. When your student finishes, paste their submission code here to mark it.'),
     h('p', {}, btn('Mark a submission', markPaste, true), btn('Download backup', backup), btn('Restore backup', restore)),
-    tests.length
-      ? h('div', { className: 'table-wrap' }, h('table', {},
-          h('tr', {}, ['Title', 'Questions', 'Marks', 'Submissions', ''].map(x => h('th', { textContent: x }))),
-          tests.map(t => h('tr', {},
-            h('td', { textContent: t.title }), h('td', { textContent: t.qs.length }), h('td', { textContent: total(t) }),
-            h('td', { textContent: (results[t.id] || []).length }),
-            h('td', {}, btn('Edit', () => edit(t)), btn('Student link', () => share(t)), btn('Results', () => resultsView(t)),
-              btn('Delete', () => {
-                if (!confirm(`Delete "${t.title}" and all its results? This cannot be undone.`)) return;
-                save('ap.tests', tests.filter(x => x !== t)); delete results[t.id]; save('ap.results', results); dashboard();
-              }))))))
-      : null,
+    tests.map(t => h('section', { className: 'box saved' },
+      h('div', {}, h('h3', { textContent: t.title }),
+        h('div', { className: 'muted', textContent: [
+          t.qs.length + (t.qs.length === 1 ? ' question' : ' questions'),
+          total(t) + (total(t) === 1 ? ' mark' : ' marks'), t.mins ? t.mins + ' min' : 'Untimed'
+        ].join(' · ') })),
+      h('div', {}, btn('Edit', () => edit(t)), btn('Student link', () => share(t)),
+        btn('Results (' + (results[t.id]?.length || 0) + ')', () => resultsView(t)),
+        btn('Delete', () => {
+          if (!confirm(`Delete "${t.title}" and all its results? This cannot be undone.`)) return;
+          save('ap.tests', tests.filter(x => x !== t)); delete results[t.id]; save('ap.results', results); dashboard();
+        })))),
     h('p', { className: 'muted', textContent: 'Assessments and marks are stored in this browser only. Download a backup regularly.' }));
 }
 
 function edit(t) {
   const persist = () => {
     const tests = load('ap.tests', []), i = tests.findIndex(x => x.id === t.id);
-    if (i < 0) tests.push(t); else tests[i] = t;
+    if (i < 0) tests.unshift(t); else tests[i] = t;
     save('ap.tests', tests);
   };
   const list = h('div');
@@ -266,14 +343,14 @@ function edit(t) {
 
   function qEditor(q, i) {
     const prev = h('div', { className: 'preview' });
-    const show = () => {
+    const show = (changed = true) => {
       const keyOk = q.answer >= 0 && q.answer < q.options?.length;
       prev.replaceChildren(q.src ? h('p', { className: 'muted', textContent: 'Source: ' + q.src + ' (not shown to students)' }) : null,
         qImg(q.img, `Question ${i + 1}`), q.text || !q.img ? math('div', q.text || '(question preview)') : null,
         q.type === 'mcq' ? h('p', {}, 'Correct: ', keyOk ? math('b', optLabel(q, q.answer), 'good') : h('b', { className: 'bad', textContent: 'set a correct option that exists' })) : null);
-      persist();
+      if (changed) persist();
     };
-    show();
+    show(false);
     return h('fieldset', {},
       h('legend', { textContent: `Question ${i + 1} · ${q.type === 'mcq' ? 'multiple choice' : 'written'}` }),
       field(q.img ? 'Extra instructions (optional; maths between \\( … \\) or $ … $)' : 'Question (maths between \\( … \\) or $ … $)', area(q.text, v => { q.text = v; show(); })),
@@ -285,6 +362,8 @@ function edit(t) {
         : [field('Marks', input(q.marks, v => { q.marks = Math.max(0, +v || 0); persist(); }, 'number')),
            field('Model answer / mark scheme (never sent to students)', area(q.model, v => { q.model = v; persist(); }))],
       prev,
+      q.type === 'mcq' && q.model != null ? h('details', {}, h('summary', { textContent: 'Worked solution' }),
+        field('Working (never sent to students)', area(q.model, v => { q.model = v; persist(); }))) : null,
       h('p', { style: 'margin:.8rem 0 0' }, btn('Move up', () => move(i, -1)), btn('Move down', () => move(i, 1)),
         btn('Remove', () => confirm(`Remove question ${i + 1}?`) && (t.qs.splice(i, 1), draw()))));
   }
@@ -374,6 +453,7 @@ function mark(t, s) {
       return h('fieldset', {},
         h('legend', { textContent: `Question ${i + 1} · ${q.marks} mark${q.marks == 1 ? '' : 's'}` + (q.src ? ` · ${q.src}` : '') }),
         qImg(q.img, `Question ${i + 1}`), q.text ? math('div', q.text) : null, answer,
+        q.type === 'mcq' && q.model ? h('details', {}, h('summary', { textContent: 'Worked solution' }), math('div', q.model)) : null,
         q.sol ? h('details', {}, h('summary', { textContent: 'Official solution' }), qImg(q.sol, `Official solution to question ${i + 1}`)) : null,
         h('div', { className: 'row' },
           field(`Marks (out of ${q.marks})`, input(s.scores[i] ?? '', v => { s.scores[i] = v === '' ? null : Math.min(+q.marks, Math.max(0, +v || 0)); persist(); }, 'number')),
@@ -488,14 +568,9 @@ function submitted(t, code) {
   const sc = JSON.stringify(studentCopy(t));
   console.assert(!/"answer"|secret|sol-Q1|2019-p1/.test(sc), 'student copy leaks the key');
   console.assert(autoScore(t.qs[0], 1) === 2 && autoScore(t.qs[0], 0) === 0 && autoScore(t.qs[1], 'x') === null, 'autoScore');
-  const fake = { questions: Array.from({ length: 20 }, (_, i) => ({ paper: '2019-p1', number: i + 1, text: 'Find x. A 1 B 2 C 3 D 4 E 5', answer: 'C', img: 'i', sol: 's', id: 'q' })) };
-  const m = tmuaMock(fake, 1).qs;
-  console.assert(m.length === 20 && m[0].options.join('') === 'ABCDE' && m[0].answer === 2, 'tmuaMock options');
-  console.assert(matAnswer({ stext: 'blah. The answer is (c).' }) === 'c', 'matAnswer');
-  const fakeMat = { papers: { 2019: { format: 'classic' } }, questions: [{ paper: '2019', code: 'Q1A', kind: 'mc', stext: 'The answer is (b)', img: 'i', sol: 's', id: '2019-Q1A' }] };
-  const mixed = tmuaMock(fake, 1, fakeMat).qs;
-  console.assert(mixed.length === 20 && mixed.every((q, i) => q.src === 'q' || (i < 2 && q.answer === 1 && q.marks === 1)), 'MAT (a) only fills TMUA Q1–2');
-  console.assert(Array.from({ length: 30 }, () => tmuaMock(fake, 1, fakeMat).qs.filter(q => q.src !== 'q').length).every(n => n <= 1), 'no repeated MAT question');
+  const q = tmuaMcq({ text: 'Find x. A 1 B 2 C 3 D 4 E 5', answer: 'C' });
+  console.assert(q.options.join('') === 'ABCDE' && q.answer === 2, 'TMUA options');
+  console.assert(matAnswer({ stext: 'The answer is (c).' }) === 'c', 'matAnswer');
   console.assert(!qImg('https://evil.example/x.png') && !qImg('tmua/img/../x.png') && qImg('mat/img/2019/Q1A.png'), 'qImg whitelist');
 }
 

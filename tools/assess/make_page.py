@@ -21,7 +21,7 @@ def main():
     foot = shell[shell.index('<footer>'):]
     head = re.sub(r'<title>.*?</title>', '<title>Assess: Tests and Mock Papers</title>', head, count=1)
     head = re.sub(r'(<meta name="description" content=")[^"]*',
-                  r'\g<1>Set timed tests and TMUA or MAT mock papers drawn from the official archives, then mark your students\' answers.', head, count=1)
+                  r'\g<1>Generate TMUA mocks from past papers and the Practice Arena, set timed tests and mark student submissions.', head, count=1)
     head = re.sub(r'(<a href="[^"]+") class="active"', r'\1', head)
     head = add_nav(head).replace('<a href="assess.html">', '<a href="assess.html" class="active">')
     body = (ROOT/'bodies/assess.html').read_text(encoding='utf-8')
